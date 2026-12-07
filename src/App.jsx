@@ -5,6 +5,7 @@ import Home from './screens/Home'
 import Search from './screens/Search'
 import Category from './screens/Category'
 import Checkout from './screens/Checkout'
+import CheckoutBefore from './screens/CheckoutBefore'
 import { products, initialCart, initialRecent, stepOf, FREE_FROM } from './data'
 import { AppCtx } from './ctx'
 import { usePresence, MismatchModal, LoyaltyModal, AddressSheet, CategoryPicker } from './overlays'
@@ -205,9 +206,12 @@ export default function App() {
               />
 
               <PageLayer
-                page={checkout && flags.visual ? true : null}
+                page={checkout ? true : null}
                 className={`above-tabs ${ckDone ? 'exit-fade' : ''}`}
-                render={() => <Checkout onBack={() => setCheckout(false)} onDone={() => { setCkDone(true); setCart({}); setTab('home') }} />}
+                render={() => {
+                  const done = () => { setCkDone(true); setCart({}); setTab('home') }
+                  return flags.visual ? <Checkout onBack={() => setCheckout(false)} onDone={done} /> : <CheckoutBefore onBack={() => setCheckout(false)} onDone={done} />
+                }}
               />
 
               <PageLayer

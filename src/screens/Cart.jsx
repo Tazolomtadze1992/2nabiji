@@ -1,40 +1,54 @@
 import { useEffect, useRef, useState } from 'react'
 import { useApp } from '../ctx'
-import { products, all, fmt, fmt2, DELIVERY_FEE, FREE_FROM, qtyLabel, stepOf } from '../data'
+import { products, all, fmt, fmt2, DELIVERY_FEE, FREE_FROM, qtyLabel, stepOf, PLACES, STORES, placeById } from '../data'
 import { ProductRow, SectionHead } from '../components'
 import * as I from '../icons'
 import '../cart.css'
 
 const EXIT_MS = 220
 
+/* ---------- Before: the live app's cart, as in the screenshots ----------
+   Every line is its own bordered card with a bordered photo box; the price is the unit price, printed the way the
+   app prints it (2.1₾, 34.8₾); a grey stepper with green − qty +. */
+export const rawPrice = (n) => `${+n.toFixed(2)}₾`
+
 function Line({ id, qty, leaving, add, dec, flags }) {
   const p = products[id]
-  const last = qty <= stepOf(p, flags)
   return (
     <div className={`ci ${leaving ? 'out' : ''}`} aria-hidden={leaving || undefined}>
       <div className="ci-in">
-        <div className="ci-row">
-          <div className="ci-img"><img src={p.img} alt="" draggable="false" /></div>
-          <div className="ci-main">
-            <div className="ci-name">{p.name}{p.size && ` ${p.size}`}</div>
-            <div className="ci-unit">
-              <span className={p.old ? 'now red' : 'now'}>{fmt(p.price)}</span>
-              {p.old && <span className="old">{fmt(p.old)}</span>}
-            </div>
+        <div className="cb-item">
+          <div className="cb-img"><img src={p.img} alt="" draggable="false" /></div>
+          <div className="cb-main">
+            <div className="cb-name">{p.name}{p.size && ` ${p.size}`}</div>
+            <div className="cb-price">{rawPrice(p.price)}</div>
           </div>
-          <div className="ci-side">
-            <div className="ci-total">{fmt2(p.price * qty)}</div>
-            <div className="ci-step">
-              <button onClick={() => dec(id)} disabled={leaving} aria-label={last ? 'წაშლა' : 'მოკლება'}>
-                {last ? <I.Trash width="17" height="17" /> : <I.Minus />}
-              </button>
-              <span className="ci-qty">{qtyLabel(p, qty, flags)}</span>
-              <button onClick={() => add(id)} disabled={leaving} aria-label="დამატება"><I.Plus /></button>
-            </div>
+          <div className="cb-step">
+            <button onClick={() => dec(id)} disabled={leaving} aria-label="მოკლება"><I.Minus /></button>
+            <span>{qtyLabel(p, qty, flags)}</span>
+            <button onClick={() => add(id)} disabled={leaving} aria-label="დამატება"><I.Plus /></button>
           </div>
         </div>
       </div>
     </div>
+  )
+}
+
+// The address card the live cart and checkout open with: "<name>, street, city", chevron. when = the checkout's delivery window.
+const PLACE_NAME = { home: 'სახლი', work: 'სამსახური' }
+export function BeforeAddress({ place, onClick, when }) {
+  const pickup = place?.mode === 'pickup'
+  const p = pickup ? STORES.find((x) => x.id === place.id) || STORES[0] : placeById(place?.id) || PLACES.home
+  const name = pickup ? 'ჩემით წაღება' : PLACE_NAME[p.id]
+  return (
+    <button className="cb-card cb-addr" onClick={onClick}>
+      <span className="cb-addr-ic">{pickup ? <I.Store /> : <I.Scooter />}</span>
+      <span className="cb-addr-text">
+        <span>{name && <b>{name}, </b>}{p.street}{p.city && `, ${p.city}`}</span>
+        {when && <em>{when}</em>}
+      </span>
+      <I.ChevronRight width="20" height="20" />
+    </button>
   )
 }
 
@@ -78,13 +92,23 @@ export default function Cart() {
 }
 
 function CartBefore() {
-  const { cart, add, dec, flags, openZoge, setTab } = useApp()
-  const { ids, list, lastQty, suggest, subtotal, freeDelivery, fee, total, zoge } = useCart(cart, flags)
+  const { cart, add, dec, flags, openZoge, setTab, place, openAddresses, replaceCart, openCheckout } = useApp()
+  const { ids, list, lastQty, suggest, subtotal, zoge } = useCart(cart, flags)
+
+  const head = (
+    <header className="cb-head">
+      <button className="cb-round" onClick={() => setTab('home')} aria-label="უკან"><I.Back /></button>
+      <h1>კალათა</h1>
+      {list.length > 0
+        ? <button className="cb-round cb-bin" onClick={() => replaceCart({})} aria-label="კალათის გასუფთავება"><I.Trash width="22" height="22" /></button>
+        : <span className="cb-round" aria-hidden="true" style={{ background: 'none' }} />}
+    </header>
+  )
 
   if (list.length === 0) {
     return (
-      <div className="screen cart">
-        <div className="cart-title">კალათა</div>
+      <div className="screen cart cb">
+        {head}
         <div className="scroll">
           <div className="empty cart-empty fade-in">
             <span className="cart-empty-ic"><I.Cart width="40" height="40" /></span>
@@ -98,23 +122,19 @@ function CartBefore() {
   }
 
   return (
-    <div className="screen cart">
-      <div className="cart-title">კალათა</div>
-      <div className="scroll cart-scroll">
-        <div className="cart-delivery">
-          <span className="circle-ic green"><I.Scooter /></span>
-          <span className="addr-text">
-            <span className="addr-line"><span className="ellip">8 Zurab Avalishvili St</span></span>
-            <span className="addr-sub">მიტანა - <b>34 წუთი</b></span>
-          </span>
-        </div>
+    <div className="screen cart cb">
+      {head}
+      <div className="scroll cb-scroll">
+        <BeforeAddress place={place} onClick={openAddresses} />
 
-        <div className="cart-card cart-items">
+        <h2 className="cb-title">კალათა</h2>
+        <div className="cb-items">
           {list.map((id) => (
             <Line key={id} id={id} qty={cart[id] || lastQty.current[id] || 1} leaving={!cart[id]} add={add} dec={dec} flags={flags} />
           ))}
         </div>
 
+        {/* Improvement 3 (flags.zoge): not in the live app */}
         <div className={`zoge-wrap ${zoge ? 'on' : ''}`} aria-hidden={!zoge}>
           <div className="zoge-clip">
             <div className="zoge-up">
@@ -132,35 +152,21 @@ function CartBefore() {
           </div>
         </div>
 
-        <div className="cart-card cart-sum">
-          <div className="sum-row">
-            <span>პროდუქტები</span>
-            <span className="num">{fmt2(subtotal)}</span>
-          </div>
-          <div className="sum-row">
-            <span>მიტანის საფასური</span>
-            <span className="sum-fee">
-              <span className={`zoge-hint ${zoge ? 'on' : ''}`} aria-hidden={!zoge}>ზოგე+-ით 0&nbsp;₾</span>
-              <span className={`num ${freeDelivery ? 'free' : ''}`}>{freeDelivery ? 'უფასო' : fmt2(fee)}</span>
-            </span>
-          </div>
-          <div className="sum-row sum-total">
-            <span>სულ</span>
-            <span className="num">{fmt2(total)}</span>
-          </div>
-        </div>
-
         {suggest.length > 0 && (
           <>
-            <h2 className="sec-title">შეიძლება მოგეწონოს</h2>
+            <hr className="cb-rule" />
+            <div className="cb-sec">
+              <h2>რამე ხომ არ გავიწყდება?</h2>
+              <button className="cb-all" onClick={() => setTab('search')}>ყველა</button>
+            </div>
             <ProductRow items={suggest} />
           </>
         )}
       </div>
 
-      <div className="cart-cta">
-        <button className="cart-btn" disabled={ids.length === 0}>
-          შეკვეთის გაფორმება · <span className="num">{fmt2(total)}</span>
+      <div className="cart-cta cb-cta">
+        <button className="cb-go" disabled={ids.length === 0} onClick={openCheckout}>
+          <span>შეკვეთის გაფორმება</span><span>{rawPrice(subtotal)}</span>
         </button>
       </div>
     </div>
