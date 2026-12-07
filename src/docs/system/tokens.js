@@ -40,7 +40,7 @@ export const contrast = (a, b) => {
 export const COLOR_ROLES = [
   { group: 'Text', items: [
     { role: 'text/primary', value: '--text', use: 'Names, titles, prices, the address.', check: ['--text', '#ffffff', 'on surface/page', 4.5] },
-    { role: 'text/secondary', value: '--muted', use: 'Old price, delivery time, recipe time, the 50 ₾ goal, row details in the address sheet, the free-delivery sentence.', check: ['--muted', '#ffffff', 'on surface/page', 4.5] },
+    { role: 'text/secondary', value: '--muted', use: 'Old price, delivery time, recipe time, the 50 ₾ goal, row details in the address sheet, the free-delivery sentence, the labels of the checkout summary (amounts stay --text).', check: ['--muted', '#ffffff', 'on surface/page', 4.5] },
     { role: 'text/secondary on tile', value: '--muted', use: 'The search placeholder on the grey field.', check: ['--muted', '--fill', 'on surface/tile', 4.5] },
   ] },
   { group: 'Accent', items: [

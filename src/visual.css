@@ -557,7 +557,7 @@
 /* Breakdown: the cart's rows, read-only. Under the delivery fee, what it would take to make it 0 (Bolt). */
 .v2 .ck-sum { margin-top: 0; } /* under its own ჯამი heading now */
 .v2 .ck-sum .vc-sum-row { line-height: 20px; }
-.v2 .ck-sum .vc-sum-row > span:first-child { font-weight: 500; } /* 500 like every row title; 400 read washed out */
+.v2 .ck-sum .vc-sum-row > span:first-child { font-weight: 500; color: var(--muted); } /* label in the secondary colour, amount in --text: the eye reads down the amounts; same size and weight */
 /* Line heights set, not "normal": Georgian with normal line height sits differently in each block. 17→24, 15→20, 13→16. */
 .v2 .ck .sec-head h2 { line-height: 24px; }
 .v2 .ck .as-line b { line-height: 20px; }
