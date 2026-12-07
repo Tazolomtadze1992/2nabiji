@@ -123,6 +123,7 @@ export default function Checkout({ onBack, onDone }) {
   const [promo, setPromo] = useState('')
   const [paying, setPaying] = useState(false)
   const [picked, setPicked] = useState(false) // a card was chosen this visit: its ✓ pops in
+  const [scrolled, setScrolled] = useState(false) // header shadow once content slides under it (cart, search)
 
   const feeWaived = freeDelivery || zoge
   const fee = pickup || feeWaived ? 0 : DELIVERY_FEE
@@ -170,13 +171,13 @@ export default function Checkout({ onBack, onDone }) {
 
   return (
     <div className="screen ck">
-      <header className="ck-top">
+      <header className={`ck-top ${scrolled ? 'scrolled' : ''}`}>
         <button className="ck-back" onClick={onBack} aria-label="უკან"><I.Back width="24" height="24" /></button>
         {/* Same words as the cart button that opens it */}
         <h1>შეკვეთის გაფორმება</h1>
       </header>
 
-      <div className="scroll ck-scroll">
+      <div className="scroll ck-scroll" onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}>
         {/* Delivery or pickup: the address sheet's control as it is. Time lives under როდის?, price in the total (Wolt). */}
         <div className="as-seg ck-seg" role="tablist" aria-label="მიღების გზა">
           <span className="as-thumb" style={{ transform: pickup ? 'translateX(100%)' : 'none' }} />
@@ -265,7 +266,8 @@ export default function Checkout({ onBack, onDone }) {
           <button className="ck-card ck-card-new"><I.Plus width="24" height="24" aria-hidden="true" /><b>ბარათი</b></button>
         </div>
 
-        {/* The breakdown. The total itself is pinned above the button. */}
+        {/* The breakdown, its own section so it doesn't read as part of payment. The total itself is pinned above the button. */}
+        <SectionHead title="ჯამი" />
         <div className="vc-sum ck-sum">
           <div className="vc-sum-row">
             <span>პროდუქტები</span>
@@ -305,7 +307,7 @@ export default function Checkout({ onBack, onDone }) {
 
       {/* Pinned: the total, always on screen, then the one button (Wolt) */}
       <div className="ck-cta">
-        <div className="ck-total"><span>სულ</span><Swap k={fmt(total)}><span className="num">{fmt(total)}</span></Swap></div>
+        <div className="ck-total"><span className="ck-total-label">სულ</span><Swap k={fmt(total)}><span className="num">{fmt(total)}</span></Swap></div>
         {/* One button: switching the card crossfades its colour and label instead of swapping buttons */}
         <button className={`btn-solid ck-pay ${pay}`} onClick={payNow} aria-busy={paying || undefined}
           aria-label={paying ? 'მუშავდება' : pay === 'apple' ? `Apple Pay, ${fmt(total)}` : `გადახდა, ${fmt(total)}`}>

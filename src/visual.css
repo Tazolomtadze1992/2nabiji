@@ -237,7 +237,7 @@
 .v2 .as-field input::placeholder { color: var(--muted); }
 .v2 .as-field input:focus { box-shadow: inset 0 0 0 1px var(--green); }
 /* The one filled action on this step. Solid green stays the cart's, so the save button is dark. */
-.v2 .as-save { height: 48px; margin: 24px 16px 0; border-radius: 24px; background: var(--text); color: var(--surface); font-size: var(--fs-lead); font-weight: 700; transition: scale .15s var(--ease-out); }
+.v2 .as-save { height: 48px; margin: 24px 16px 0; border-radius: 24px; background: var(--green); color: var(--on-accent); font-size: var(--fs-lead); font-weight: 700; transition: scale .15s var(--ease-out); }
 .v2 .as-save:active { scale: .96; }
 .v2 .as-save:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
@@ -485,14 +485,15 @@
    Rows and the segment from the address sheet, section titles and the total from the cart. No tab bar: the pay button
    takes its place, above the home indicator. */
 .v2 .ck { background: var(--surface); }
-.v2 .ck-top { flex: none; position: relative; display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; height: 48px; padding: 0 4px; }
-.v2 .ck-top h1 { grid-column: 2; text-align: center; font-size: var(--fs-title); font-weight: 700; }
+.v2 .ck-top { flex: none; position: relative; z-index: 2; background: var(--surface); transition: box-shadow .2s var(--ease-out); display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; height: 48px; padding: 0 4px; }
+.v2 .ck-top h1 { grid-column: 2; text-align: center; font-size: var(--fs-title); line-height: 24px; font-weight: 700; }
+.v2 .ck-top.scrolled { box-shadow: var(--shadow-header); }
 .v2 .ck-back { grid-column: 1; grid-row: 1; display: grid; place-items: center; width: 44px; height: 44px; margin-left: 4px; border-radius: 22px; color: var(--text); transition: scale .15s var(--ease-out), background-color .15s ease; }
 .v2 .ck-back:active { scale: .96; background: var(--fill); }
 .v2 .ck-scroll { padding: 0 0 148px; } /* pay bar: 8 + total 28 + 8 + 48 + 34, + 22 for the fade */
 
 /* Delivery or pickup: the address sheet's segmented control as it is, 36 high, labels only */
-.v2 .ck-seg { margin: 8px 16px; }
+.v2 .ck-seg { margin: 12px 16px 8px; }
 
 /* Rows: the address sheet's 64 row with a plain icon, no grey tile (Wolt, Bolt). A 32 icon column, as in iOS Settings:
    24 icons sit at its left edge and the brand marks fill it, so every row's text starts at 60. */
@@ -503,7 +504,7 @@
 /* Zoge+ under the delivery fee: its logo, one line, a switch. Text on the 60 line, like the rows above. */
 .v2 .ck-zoge { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
 .v2 .ck-zoge img { flex: none; }
-.v2 .ck-zoge span { flex: 1; min-width: 0; font-size: var(--fs-body); line-height: 16px; font-weight: 500; }
+.v2 .ck-zoge span { flex: 1; min-width: 0; font-size: var(--fs-body); line-height: 16px; font-weight: 500; color: var(--muted); } /* grey like every other 13 line; the pill and switch carry it */
 .v2 .ck-chev { flex: none; color: var(--muted); }
 .v2 .ck-row.as-static { cursor: pointer; }
 
@@ -534,12 +535,12 @@
    Picked: white with a 2px green ring and a ✓, so the choice never rests on colour alone. */
 .v2 .ck-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 16px; }
 .v2 .ck-cards.three { grid-template-columns: repeat(3, 1fr); }
-.v2 .ck-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; min-width: 0; min-height: 64px; padding: 12px; border-radius: 16px; background: var(--fill); color: var(--text); text-align: left; transition: scale .15s var(--ease-out), background-color .15s ease, box-shadow .15s ease; -webkit-tap-highlight-color: transparent; }
+.v2 .ck-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; min-width: 0; min-height: 72px; padding: 12px; border-radius: 16px; background: var(--fill); color: var(--text); text-align: left; transition: scale .15s var(--ease-out), background-color .15s ease, box-shadow .15s ease; -webkit-tap-highlight-color: transparent; }
 .v2 .ck-card b { overflow: hidden; max-width: 100%; font-size: var(--fs-lead); line-height: 20px; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
 .v2 .ck-card span { overflow: hidden; max-width: 100%; font-size: var(--fs-body); line-height: 16px; color: var(--muted); white-space: nowrap; text-overflow: ellipsis; }
 .v2 .ck-card.on { background: var(--surface); box-shadow: inset 0 0 0 2px var(--green); }
 .v2 .ck-card-on { position: absolute; top: 12px; right: 12px; color: var(--green); }
-.v2 .ck-cards.three .ck-card { gap: 8px; }
+.v2 .ck-cards.three .ck-card { justify-content: space-between; } /* one height for every choice card (72): icon top, label bottom */
 /* Adding a card is an action, not a choice: white with a dashed edge (--icon-idle, 3.4:1), never ringed or ✓ */
 .v2 .ck-card.ck-card-new { background: var(--surface); outline: 1px dashed var(--icon-idle); outline-offset: -1px; }
 .v2 .ck-card:active { scale: .96; }
@@ -554,7 +555,14 @@
 .v2 .ck-switch:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
 /* Breakdown: the cart's rows, read-only. Under the delivery fee, what it would take to make it 0 (Bolt). */
-.v2 .ck-sum { margin-top: 24px; }
+.v2 .ck-sum { margin-top: 0; } /* under its own ჯამი heading now */
+.v2 .ck-sum .vc-sum-row { line-height: 20px; }
+.v2 .ck-sum .vc-sum-row > span:first-child { font-weight: 500; } /* 500 like every row title; 400 read washed out */
+/* Line heights set, not "normal": Georgian with normal line height sits differently in each block. 17→24, 15→20, 13→16. */
+.v2 .ck .sec-head h2 { line-height: 24px; }
+.v2 .ck .as-line b { line-height: 20px; }
+.v2 .ck .as-sub, .v2 .ck-fee s, .v2 .ck-activate { line-height: 16px; }
+.v2 .ck-seg button { line-height: 16px; }
 .v2 .ck-fee { display: flex; align-items: baseline; gap: 8px; }
 .v2 .ck-fee s { font-size: var(--fs-body); color: var(--muted); }
 /* Swap: old and new value share one grid cell and crossfade (200 in, 150 out, ease-out, 2px blur bridges the two) */
@@ -600,7 +608,8 @@
 /* Pay bar: one button. Apple Pay is black, as Apple requires; a card pays with the cart's green. */
 .v2 .ck-cta { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 8px 16px 34px; background: var(--surface); }
 /* The total is pinned, so the amount is on screen from the first second (Wolt). The button then needs no price. */
-.v2 .ck-total { display: flex; align-items: center; justify-content: space-between; height: 28px; margin-bottom: 8px; font-size: var(--fs-title); font-weight: 700; }
+.v2 .ck-total { display: flex; align-items: center; justify-content: space-between; height: 28px; margin-bottom: 8px; font-size: var(--fs-title); line-height: 24px; font-weight: 700; }
+.v2 .ck-total-label { font-size: var(--fs-lead); line-height: 20px; font-weight: 500; } /* the label is quieter; only the amount is bold */
 .v2 .ck-total .num { font-variant-numeric: tabular-nums; }
 .v2 .ck-cta::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 28px; pointer-events: none; background: linear-gradient(to bottom, rgba(255,255,255,0), var(--surface)); }
 /* Apple Pay: black and 20px, as Apple's button guidelines require. The 2px gap and the -3px lift are optical: the logo's

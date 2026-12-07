@@ -163,7 +163,7 @@ export const components = [
       ['decided', 'One green: the ✓. Icons sit in grey slots, so the chosen row is told by the ✓ and the bold name.'],
       ['decided', 'State sits by the name, actions sit on the right. The ✓ follows the name; the right-hand slot holds only the edit button.'],
       ['decided', 'Saved addresses and the current location can be edited (pencil, 48 tap area). Stores can\'t. Edit opens address details in the same sheet: entrance, floor, apartment, a courier note. The X steps back; the details then show under the address.'],
-      ['decided', 'The save button is the one filled action on that step. It is dark, because solid green stays the cart\'s.'],
+      ['decided', 'The save button is the one filled action on that step. It is green like every "do it" button (cart, checkout); only Apple Pay is black, as Apple requires.'],
       ['decided', 'Both tabs: tabs, then a search field, then the list. Adding an address is searching for one (Bolt), so there is no "add" row.'],
       ['decided', 'Delivery starts with the current location, which answers the header\'s "you\'re somewhere else" line in one tap. Saved addresses follow; a found address joins them.'],
       ['decided', 'Pickup has two headed groups: ბოლოს გამოყენებული (up to two stores used, yours with its ✓), then ახლოს (the rest, nearest first), with distance and hours. The headings explain why a farther store sits on top; without them the order looked broken. Searching drops the headings for one list by distance. The order is set when the sheet opens, so a tap never reshuffles the list. The search finds a store by street in Georgian or Latin.'],

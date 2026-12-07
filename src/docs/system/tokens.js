@@ -80,7 +80,7 @@ export const TYPE_ROLES = [
   { role: 'label/strong', size: 13, weight: 700, token: '--fs-body', color: '--text', sample: '8 Zurab Avalishvili St', use: 'Header address, stepper quantity.' },
   { role: 'meta', size: 12, weight: 400, token: '--fs-meta', color: '--muted', sample: 'მიტანა - 34 წუთი', use: 'Old price, delivery time, recipe time.' },
   { role: 'badge', size: 12, weight: 700, token: '--fs-meta', color: '--price-red', sample: '-6%', use: 'Sale badge and the cart total badge.' },
-  { role: 'name/row', size: 15, weight: 500, token: '--fs-lead', color: '--text', sample: '5 Rustaveli Ave', use: 'The name in every list row: addresses and stores (700 when chosen), categories, recent searches. 500 because Georgian has no capitals, so 400 read thin next to the row picture. Field text and the save button use the same size.' },
+  { role: 'name/row', size: 15, weight: 500, token: '--fs-lead', color: '--text', sample: '5 Rustaveli Ave', use: 'The name in every list row: addresses and stores (the ✓ marks the chosen one; the weight never changes), categories, recent searches. 500 because Georgian has no capitals, so 400 read thin next to the row picture. Field text and the save button use the same size.' },
   { role: 'label/group', size: 12, weight: 700, token: '--fs-meta', color: '--muted', line: 16, sample: 'ბოლოს გამოყენებული', use: 'Group headings in a list: they say why the list is ordered the way it is.' },
   { role: 'tab/label', size: 11, weight: 400, token: 'none', color: '--text', sample: 'მთავარი', use: 'Tab labels, 700 when active. iOS exception: at 12 the five labels touch.' },
 ]
