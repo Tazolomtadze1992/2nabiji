@@ -17,8 +17,8 @@ const LOC_KEY = '2nabiji-loc'
 const LOC_STYLES = ['header', 'card', 'now']
 const DBAR_KEY = '2nabiji-dbar'
 const DBAR_STYLES = ['dock', 'ring', 'mini', 'float']
-const TAB_KEY = '2nabiji-tabbar'
-const TAB_STYLES = ['flat', 'bubble']
+const TAB_KEY = '2nabiji-tabbar-v2' // v2: bubble became the default
+const TAB_STYLES = ['bubble', 'flat'] // first is the default
 const SEC_KEY = '2nabiji-seclink'
 const SEC_STYLES = ['row', 'chevron']
 const saved = (key, list) => (list.includes(localStorage.getItem(key)) ? localStorage.getItem(key) : list[0])
@@ -70,7 +70,7 @@ export function useDemoDials(flags, setFlags, onReplay) {
       ],
       default: saved(TAB_KEY, TAB_STYLES),
     },
-    tabLabels: localStorage.getItem('2nabiji-tablabels') !== 'off', // off = icons only (labels stay for screen readers)
+    tabLabels: localStorage.getItem('2nabiji-tablabels-v2') === 'on', // default off = icons only (labels stay for screen readers)
     // Visual polish: section headers are one tap target. A keeps "ყველა ›"; B is "Title ›" (Apple Music, App Store).
     sectionLink: {
       type: 'select',
@@ -122,7 +122,7 @@ export function useDemoDials(flags, setFlags, onReplay) {
   useEffect(() => { localStorage.setItem(LOC_KEY, v.locationBanner) }, [v.locationBanner])
   useEffect(() => { localStorage.setItem(DBAR_KEY, v.deliveryBar) }, [v.deliveryBar])
   useEffect(() => { localStorage.setItem(TAB_KEY, v.tabBar) }, [v.tabBar])
-  useEffect(() => { localStorage.setItem('2nabiji-tablabels', v.tabLabels ? 'on' : 'off') }, [v.tabLabels])
+  useEffect(() => { localStorage.setItem('2nabiji-tablabels-v2', v.tabLabels ? 'on' : 'off') }, [v.tabLabels])
   useEffect(() => { localStorage.setItem(SEC_KEY, v.sectionLink) }, [v.sectionLink])
 
   return { ...v.cards, loc: v.locationBanner, dbar: v.deliveryBar, tabBar: v.tabBar, tabLabels: v.tabLabels, secLink: v.sectionLink }

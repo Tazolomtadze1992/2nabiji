@@ -53,16 +53,17 @@ export const IMPROVEMENTS = [
   },
 ]
 
-const KEY = '2nabiji-flags'
+const KEY = '2nabiji-flags-v2' // v2: the default became All after, so older saved states don't override it
 const allOff = { launch: false, search: false, zoge: false, stepper: false, visual: false }
+const allOn = { launch: true, search: true, zoge: true, stepper: true, visual: true }
 
 /* Flags persist across reloads; #before / #after in the URL set all of them. */
 export function useFlags() {
   const read = () => {
     const h = location.hash.replace('#', '')
-    if (h === 'after') return { launch: true, search: true, zoge: true, stepper: true, visual: true }
+    if (h === 'after') return { ...allOn }
     if (h === 'before') return { ...allOff }
-    try { return { ...allOff, ...JSON.parse(localStorage.getItem(KEY)) } } catch { return { ...allOff } }
+    try { return { ...allOn, ...JSON.parse(localStorage.getItem(KEY)) } } catch { return { ...allOn } } // first visit: All after
   }
   const [flags, setFlags] = useState(read)
   useEffect(() => { localStorage.setItem(KEY, JSON.stringify(flags)) }, [flags])
