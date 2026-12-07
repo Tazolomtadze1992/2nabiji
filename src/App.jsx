@@ -6,6 +6,7 @@ import Search from './screens/Search'
 import Category from './screens/Category'
 import Checkout from './screens/Checkout'
 import CheckoutBefore from './screens/CheckoutBefore'
+import Favourites from './screens/Favourites'
 import { products, initialCart, initialRecent, stepOf, FREE_FROM } from './data'
 import { AppCtx } from './ctx'
 import { usePresence, MismatchModal, LoyaltyModal, AddressSheet, CategoryPicker } from './overlays'
@@ -174,7 +175,7 @@ export default function App() {
                 )}
                 {tab === 'search' && <Search recent={recent} setRecent={setRecent} onOpen={openPage} />}
                 {tab === 'cart' && (Cart ? <Cart /> : <Stub title="კალათა" />)}
-                {tab === 'fav' && <Stub title="ფავორიტები" />}
+                {tab === 'fav' && <Favourites />}
                 {tab === 'profile' && (Profile
                   ? <Profile onOpenZoge={openZoge} onOpenAddresses={() => setSheet('address')} onOpenLoyalty={() => setModal('loyalty')} />
                   : <Stub title="პროფილი" />)}

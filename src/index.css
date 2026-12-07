@@ -498,3 +498,13 @@ body { background: #e7e9ec; min-height: 100vh; }
 .tb-bubble .cart-badge { left: 28px; top: -6px; padding: 3px 5px; border: 0; box-shadow: 0 0 0 1.5px #fff; transition: box-shadow .2s ease-out; }
 .v2.tb-bubble .cart-badge { font-size: var(--fs-meta); font-weight: 700; }
 .tb-bubble .tab.on .cart-badge { box-shadow: 0 0 0 1.5px var(--fill); }
+
+/* Favourites, Before: the live app from the screenshots (739 → 393) */
+.fb-head { flex: none; height: 56px; display: grid; place-items: center; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.06); position: relative; z-index: 2; }
+.fb-head h1 { font-size: 15px; line-height: 20px; font-weight: 500; }
+.fb-seg { flex: none; display: grid; grid-template-columns: 1fr 1fr; height: 44px; margin: 12px 16px 0; padding: 4px; border-radius: 16px; background: #f7f7f8; }
+.fb-seg button { border-radius: 12px; font-size: 15px; font-weight: 500; color: var(--text); }
+.fb-seg button.on { background: #e6f4ea; color: var(--green); }
+.fb-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 40px calc(var(--tabbar-h, 88px) + 48px); text-align: center; color: #3a3a3c; }
+.fb-empty h2 { margin-top: 24px; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--text); }
+.fb-empty p { margin-top: 12px; font-size: 14px; line-height: 20px; color: #55595e; }
