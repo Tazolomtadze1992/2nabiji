@@ -237,7 +237,8 @@ export default function App() {
           </div>
         </div>
         </div>
-        <DialRoot position="top-left" theme="light" />
+        {/* DialKit hides itself in production builds by default; the deployed demo needs it */}
+        <DialRoot position="top-left" theme="light" productionEnabled />
       </div>
     </AppCtx.Provider>
   )

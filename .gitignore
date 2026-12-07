@@ -23,5 +23,3 @@ dist-ssr
 *.sln
 *.sw?
 
-# 2 Nabiji brand images (product photos, logo, banners, cards, Zoge art) and the Apple keyboard image: local placeholders only, never published
-public/img/
