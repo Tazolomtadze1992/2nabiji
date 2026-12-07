@@ -203,13 +203,24 @@ export default function Checkout({ onBack, onDone }) {
   if (placed) {
     return (
       <div className="screen ck">
-        {/* A rare moment, so it gets a staged entrance: circle, then the ✓ draws, then title, text and button 100 ms apart */}
+        {/* A rare moment, so it gets a staged entrance: circle, then the ✓ draws, then title, text, receipt and button 100 ms apart */}
         <div className="ck-done">
           <span className="ck-done-ic">
             <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </span>
           <h2>შეკვეთა მიღებულია</h2>
-          <p>{when === 'later' ? `${pickup ? 'წასაღებად' : 'მოგიტანთ'}: ${slotLabel(slot)}` : pickup ? `მზად იქნება ${eta}: ${store.street}` : `მოგიტანთ ${eta}`}</p>
+          <p>{when === 'later' ? `${pickup ? 'წასაღებად' : 'მოგიტანთ'}: ${slotLabel(slot)}` : pickup ? `მზად იქნება ${eta}` : `მოგიტანთ ${eta}`}</p>
+          {/* What just happened, the summary's way: labels in the secondary colour, values in text; the amount is the one bold.
+              Where (with the courier details or the store's hours), how it was paid, the total, and the points if linked. */}
+          <dl className="ck-receipt">
+            <div>
+              <dt>{pickup ? 'მაღაზია' : 'მისამართი'}</dt>
+              <dd>{pickup ? store.street : label.street}<small>{pickup ? store.hours : detailLine(details)}</small></dd>
+            </div>
+            <div><dt>გადახდა</dt><dd>{pay === 'apple' ? 'Apple Pay' : cards.find((c) => c.id === pay)?.name}</dd></div>
+            <div><dt>გადახდილია</dt><dd className="amount">{fmt(total)}</dd></div>
+            {cardLinked && <div><dt>2x2 ბარათი</dt><dd className="points">+{points} ქულა</dd></div>}
+          </dl>
           <button className="btn-soft" onClick={onDone}>მთავარზე დაბრუნება</button>
         </div>
       </div>

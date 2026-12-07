@@ -605,6 +605,7 @@
 .v2 .ck-done > :nth-child(2) { animation-delay: .25s; }
 .v2 .ck-done > :nth-child(3) { animation-delay: .35s; }
 .v2 .ck-done > :nth-child(4) { animation-delay: .45s; }
+.v2 .ck-done > :nth-child(5) { animation-delay: .55s; }
 .v2 .ck-done-ic { animation-name: ck-pop; }
 .v2 .ck-done-ic path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ck-draw .3s var(--ease-out) .12s both; }
 @keyframes ck-rise { from { opacity: 0; filter: blur(4px); translate: 0 12px; } }
@@ -624,7 +625,7 @@
 .v2 .ck-cta { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 8px 16px 34px; background: var(--surface); }
 /* The total is pinned, so the amount is on screen from the first second (Wolt). The button then needs no price. */
 .v2 .ck-total { display: flex; align-items: center; justify-content: space-between; height: 28px; margin-bottom: 8px; font-size: var(--fs-title); line-height: 24px; font-weight: 700; }
-.v2 .ck-total-label { font-size: var(--fs-lead); line-height: 20px; font-weight: 500; } /* the label is quieter; only the amount is bold */
+.v2 .ck-total-label { font-size: var(--fs-lead); line-height: 20px; font-weight: 500; color: var(--muted); } /* the label is quieter; only the amount is bold */
 .v2 .ck-total .num { font-variant-numeric: tabular-nums; }
 .v2 .ck-cta::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 28px; pointer-events: none; background: linear-gradient(to bottom, rgba(255,255,255,0), var(--surface)); }
 /* Apple Pay: black and 20px, as Apple's button guidelines require. The 2px gap and the -3px lift are optical: the logo's
@@ -642,7 +643,16 @@
 .v2 .ck-done { display: flex; flex-direction: column; align-items: center; padding: 96px 32px 0; /* same offset as the empty cart */ text-align: center; }
 .v2 .ck-done-ic { display: grid; place-items: center; width: 80px; height: 80px; border-radius: 40px; background: var(--green-soft); color: var(--green); }
 .v2 .ck-done h2 { margin-top: 24px; font-size: var(--fs-title); font-weight: 700; }
-.v2 .ck-done p { margin-top: 8px; font-size: var(--fs-body); color: var(--muted); }
+.v2 .ck-done p { margin-top: 8px; font-size: var(--fs-body); line-height: 16px; color: var(--muted); }
+.v2 .ck-done h2 { line-height: 24px; }
+/* The receipt: a tile on the control fill, 16 from the screen edges like every card; rows 36 (8 + 20 + 8), no dividers (as the summary) */
+.v2 .ck-receipt { align-self: stretch; margin: 32px -16px 0; padding: 8px 16px; border-radius: 16px; background: var(--fill); text-align: left; }
+.v2 .ck-receipt div { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 36px; padding: 8px 0; font-size: var(--fs-lead); line-height: 20px; font-weight: 500; }
+.v2 .ck-receipt dt { flex: none; color: var(--muted); }
+.v2 .ck-receipt dd { min-width: 0; margin: 0; text-align: right; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.v2 .ck-receipt dd small { display: block; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-body); line-height: 16px; font-weight: 400; color: var(--muted); }
+.v2 .ck-receipt .amount { font-weight: 700; }
+.v2 .ck-receipt .points { font-weight: 700; color: var(--green); }
 @media (prefers-reduced-motion: reduce) {
   .v2 .swap-in, .v2 .swap-out { animation-name: as-fade; }
   .v2 .collapse { transition: opacity .2s ease !important; }
