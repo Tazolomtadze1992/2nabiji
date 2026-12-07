@@ -1,0 +1,93 @@
+/* Decision log: screenshot-led. Today is neutral, Now gets the app's green ring, options and tried states are smaller. */
+.d-wide { position: relative; left: 50%; width: min(1080px, calc(100vw - 48px)); transform: translateX(-50%); }
+.d-intro { max-width: 680px; }
+
+/* Index: the whole story at a glance */
+.d-index { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 32px; }
+.d-index button { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 16px; border-radius: 16px; background: var(--fill); text-align: left; transition: background-color .15s; }
+@media (hover: hover) { .d-index button:hover { background: #e9e9ec; } }
+.d-index-num { font-size: 13px; font-weight: 700; color: var(--green); font-variant-numeric: tabular-nums; }
+.d-index-title { font-size: 15px; line-height: 20px; font-weight: 600; text-wrap: balance; }
+.d-index-area { margin-top: auto; padding-top: 6px; font-size: 13px; color: #5d6166; }
+
+/* A case */
+.d-case { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 56px; margin-top: 80px; padding-top: 48px; box-shadow: inset 0 0.5px 0 rgb(0 0 0 / .12); scroll-margin-top: 72px; }
+.d-text { position: sticky; top: 88px; align-self: start; }
+.d-visual { min-width: 0; }
+.d-head { display: flex; align-items: center; gap: 10px; }
+.d-num { font-size: 13px; font-weight: 700; color: var(--green); font-variant-numeric: tabular-nums; }
+.d-area { font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.docs-main .d-case h2 { margin: 10px 0 10px; font-size: 28px; line-height: 34px; letter-spacing: -0.02em; text-wrap: balance; }
+.docs-main .d-problem { font-size: 16px; line-height: 24px; color: var(--muted); }
+
+/* Today -> Now */
+.d-compare { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; }
+.d-shot { display: flex; flex-direction: column; width: min-content; }
+.d-shot img { display: block; max-width: none; border-radius: 18px; outline: 1px solid rgb(0 0 0 / .08); outline-offset: -1px; box-shadow: 0 1px 2px rgb(0 0 0 / .05), 0 10px 28px rgb(0 0 0 / .07); }
+.d-shot.full img { width: 260px; border-radius: 30px; }
+.d-shot.crop img { width: 316px; }
+.d-shot.now img { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--green), 0 10px 28px rgb(0 0 0 / .08); }
+.d-label { margin-bottom: 12px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.d-shot.now .d-label { color: var(--green); }
+.d-shot.option .d-label { color: #c2410c; }
+.d-shot figcaption { margin-top: 12px; font-size: 14px; line-height: 20px; color: var(--text); text-wrap: pretty; }
+.d-arrow { align-self: center; font-size: 28px; color: #b4b6ba; }
+.d-options { display: flex; flex-direction: column; gap: 20px; }
+
+.d-changes { display: grid; gap: 14px; margin: 28px 0 0; padding: 0; list-style: none; counter-reset: c; }
+.d-changes li { counter-increment: c; display: grid; grid-template-columns: 28px 1fr; column-gap: 8px; font-size: 14px; line-height: 20px; }
+.d-changes li::before { content: counter(c); grid-row: span 2; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--green-soft); color: var(--green); font-size: 12px; font-weight: 700; }
+.d-changes b { font-size: 15px; font-weight: 600; }
+.d-changes span { color: var(--muted); }
+
+/* Pairs (home) */
+.d-pairs { display: grid; gap: 40px; }
+.d-pair .d-compare { margin-top: 0; }
+.d-pair .d-shot.crop img { width: 316px; }
+.docs-main .d-paircap { margin-bottom: 14px; font-size: 15px; font-weight: 600; }
+
+/* Why + tags */
+.docs-main .d-why { margin-top: 20px; font-size: 16px; line-height: 24px; }
+.d-why::before { content: 'Why  '; font-weight: 700; white-space: pre; }
+.d-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 14px; }
+.d-effort { font-size: 13px; color: var(--muted); }
+
+.d-chip { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; line-height: 18px; font-weight: 600; white-space: nowrap; background: var(--fill); color: #5d6166; }
+.d-chip.principle { padding: 4px 12px; border-radius: 999px; font-size: 13px; color: var(--text); }
+.d-chip.open { background: #fff1e8; color: #b03a0b; }
+.d-chip.dropped { background: #fdeeee; color: #b42323; }
+.d-chip.extra { background: #e6f2ea; color: var(--green); }
+
+/* Also tried */
+.d-tried { margin-top: 40px; padding: 24px; border-radius: 24px; background: #f7f7f8; }
+.docs-main .d-tried h3 { margin: 0 0 16px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.d-tried-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 24px 20px; }
+.d-try { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: 14px; line-height: 20px; }
+.d-try img, .d-try-empty { width: 100%; margin-bottom: 6px; border-radius: 14px; outline: 1px solid rgb(0 0 0 / .08); outline-offset: -1px; }
+.d-try img.full, .d-try-empty.full { border-radius: 22px; }
+.d-try-empty { display: grid; place-items: center; background: #ececef; color: #5d6166; font-size: 13px; }
+.d-try-empty.full { aspect-ratio: 393 / 852; }
+.d-try-empty.crop { aspect-ratio: 393 / 292; }
+.d-try.dropped img { opacity: .5; }
+.d-try b { font-weight: 600; }
+.d-note { color: #5d6166; }
+
+/* Small closing sections */
+.d-small { display: block; margin-top: 72px; }
+.d-both { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
+.d-both > div { display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; border-radius: 18px; background: var(--fill); }
+.d-both b { font-size: 20px; line-height: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.d-both span { font-size: 14px; line-height: 20px; color: #5d6166; }
+.d-both.parked b { font-size: 16px; line-height: 22px; }
+
+@media (max-width: 980px) {
+  .d-case { grid-template-columns: 1fr; gap: 28px; }
+  .d-text { position: static; }
+}
+@media (max-width: 820px) {
+  .d-index { grid-template-columns: repeat(2, 1fr); }
+  .d-both { grid-template-columns: 1fr; }
+  .d-arrow { display: none; }
+  .d-shot.full img { width: min(260px, 42vw); }
+  .d-shot.crop img, .d-pair .d-shot.crop img { width: min(340px, calc(100vw - 48px)); }
+}

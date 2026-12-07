@@ -1,0 +1,591 @@
+/* Improvement 5: visual polish.
+   Everything is scoped under .v2 (set on .screen-root when the flag is on), so "Before" stays a faithful copy. */
+
+/* Four sizes, two weights (400 text, 700 titles, price and "ყველა", as in Bolt Food), measured against Bolt Food (title ~20, price ~15, name ~13, labels ~11).
+   Titles are 17, not 20: Georgian letters read larger than Latin at the same size, and long titles would wrap at 20.
+   Price is one step above the name (15 vs 13) so it leads the card, as in Bolt; they're different scripts and fonts,
+   which is why this one extra size earns its place. */
+/* Named by step, not by one use: --fs-lead (15) is the line that leads, a price on a card or a name in a list. */
+.v2 { --fs-page: 20px; --fs-title: 17px; --fs-lead: 15px; --fs-body: 13px; --fs-meta: 12px; }
+/* --fs-page: only the title of a screen you reach from the tab bar (cart), left-aligned as iOS does for tab roots.
+   One step above section titles so the page title and its sections don't read as equals. 24 read huge: Georgian runs large. */
+
+/* Shape, space and the few colours polish adds. DialKit sets the first four inline on the same element, which wins.
+   Polish has one red: --red (the old orange-red badge) points at the price red. */
+.v2 {
+  --card-r: 20px; --row-gap: 12px; --badge-in: 8px; --badge-r: 9px;
+  --red: var(--price-red);
+  --price-red-tint: #fdeeee; /* behind the sale badge: --price-red on it is 4.51:1 */
+  --icon-idle: #8a8a8f; /* inactive tab icons: 3.4:1, enough for icons (3:1), never used for text */
+  /* Secondary text also sits on the grey tile (search placeholder), where #6e7277 was 4.33:1.
+     Same hue, a step darker: 4.73:1 on --fill, 5.29:1 on white. Before keeps :root's #6e7277. */
+  --muted: #686c71;
+  --surface: #fff; /* surface/page: the screen, sheets, the white + and thumb */
+  --on-accent: #fff; /* text and icons on the green or dark fills: checkout, pay, the undo bar */
+  --control-off: #e6e6e9; /* a switch's track when off. Same value as --line today, its own role so dividers can change alone */
+  --shadow-header: 0 2px 6px rgba(0,0,0,.05); /* a header once content scrolls under it: Search, cart */
+}
+
+/* ---------- Type ---------- */
+.v2 .sec-head h2, .v2 .sec-title { font-size: var(--fs-title); font-weight: 700; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.v2 .addr-line, .v2 .addr-sub, .v2 .all-btn, .v2 .pname, .v2 .pprice .now, .v2 .r-name { font-size: var(--fs-body); }
+.v2 .pname { line-height: 17px; height: 34px; padding: 0 2px; }
+.v2 .pprice .now { font-size: var(--fs-lead); font-weight: 700; color: var(--text); }
+.v2 .pprice .now.red { color: var(--price-red); }
+.v2 .pprice .old, .v2 .badge, .v2 .cart-badge, .v2 .r-cat, .v2 .r-time, .v2 .tab-label { font-size: var(--fs-meta); }
+/* Long one-word labels (ნახევარფაბრიკატები) only fit a third of the screen at the meta size. */
+.v2 .cat-card span { font-size: var(--fs-body); line-height: 16px; font-weight: 500; color: var(--text); } /* name/tile: a name you tap, not meta. 500 like list rows: Georgian reads thin at 400 */
+.v2 .addr-sub { font-size: var(--fs-meta); }
+
+/* ---------- Color: solid green is for the cart; everything else steps down ---------- */
+/* Two text colors only: --text for everything dark (names were #222, tab labels #2c2c2e) and --muted for secondary. */
+.v2 .pname, .v2 .tab:not(.on), .v2 .r-name { color: var(--text); }
+.v2 .pill-2x2 { background: var(--green-soft); color: var(--green); }
+.v2 .all-btn {
+  background: none; height: 32px; padding: 0 0 0 8px; margin-right: -3px; font-weight: 700;
+  font-size: var(--fs-lead); /* same style as the price, as in Bolt Food */
+  display: inline-flex; align-items: center; gap: 1px;
+}
+
+/* ---------- Borders out: image backgrounds and space do the grouping ---------- */
+/* Card size between Bolt Food (~135 pt) and Wolt (~164 pt): ~2.6 cards show, so the row still reads as scrollable. */
+.v2 .pcard { border: 0; border-radius: 0; padding: 0; background: none; width: 140px; display: flex; flex-direction: column; }
+.v2 .pimg { height: 140px; margin: 0 0 8px; background: var(--fill); /* #f2f2f4: #f6f7f8 was too light to register against white */ border-radius: var(--card-r); } /* radius tunable from the DialKit panel */
+.v2 .pimg img { max-width: 112px; max-height: 108px; } /* multiply blends the photos' white into the tint */
+/* Price first (what people compare across a row), then the name. */
+.v2 .pprice { order: 1; margin: 0 0 4px; }
+.v2 .pname { order: 2; }
+.v2 .add { order: 3; margin-top: 8px; }
+.v2 .grid3 .pcard { width: auto; }
+/* One red: the badge uses the price red on a light tint, so the red price leads and the badge stops shouting
+   (#d32a2a on #fdeeee is 4.51:1, AA for 12px bold). */
+.v2 .badge { background: var(--price-red-tint); color: var(--price-red); font-weight: 700; }
+/* Badge and + button are both full pills, so neither can follow the card's corner; they share one 8px inset instead. Tunable from DialKit. */
+.v2 .badge { top: var(--badge-in); left: var(--badge-in); border-radius: var(--badge-r); }
+.v2 .add { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.v2 .add:active { background: var(--fill); }
+
+.v2 .cat-grid { row-gap: 16px; }
+.v2 .cat-card { border: 0; padding: 0; min-height: 0; gap: 8px; }
+/* Category icons sit on the same grey tile as every other card. Extra padding keeps the icon's own lime square
+   well inside, with clearly different corners, so it doesn't read as two near-identical boxes. */
+.v2 .cat-ic { display: grid; place-items: center; width: 100%; height: 104px; padding: 12px; background: var(--fill); border-radius: var(--card-r); }
+.v2 .cat-card img { width: 100%; height: 100%; padding: 0; background: none; border-radius: 0; clip-path: inset(3px 0); } /* trims crop edges from the recording */
+
+.v2 .recipe { border: 0; padding: 0; }
+/* One radius family: every photo tile uses the product card radius (20px, tunable from DialKit). */
+.v2 .r-img, .v2 .promo, .v2 .banner-slide img { border-radius: var(--card-r); }
+.v2 .r-body { padding: 8px 2px 0; }
+.v2 .r-time { margin-top: 8px; color: var(--muted); }
+
+/* ---------- Rhythm: 8px grid with 4px half-steps, 32px between sections, 12px header to content ---------- */
+.v2 .home .sec-head, .v2 .home .sec-title { margin: 32px 0 12px; }
+.v2 .home .banner-wrap { margin-top: 32px; }
+.v2 .promos { padding-top: 12px; padding-bottom: 0; }
+
+/* Bigger photo, slightly larger corner control */
+.v2 .cs { right: 8px; bottom: 8px; width: 34px; height: 34px; border-radius: 17px; }
+.v2 .cs-kg.cs-folded { width: 56px; }
+.v2 .cs-open { width: calc(100% - 16px); }
+.v2 .cs-btn { width: 34px; height: 34px; }
+
+/* ---------- Card surface option: white tile + sharp layered shadow (better-ui recipe) ----------
+   Switched from the "Cards" control on the canvas; "grey" (above) stays the default. */
+.v2 {
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 .5px rgb(0 0 0 / .04); /* a white thumb lifted off a grey track */
+  --shadow-border:
+    0px 0px 0px 1px oklch(0 0 0 / 0.06),
+    0px 1px 2px -1px oklch(0 0 0 / 0.06),
+    0px 2px 4px 0px oklch(0 0 0 / 0.04);
+}
+.v2.cards-shadow .pimg,
+.v2.cards-shadow .cat-ic {
+  background: var(--surface);
+  border: 1px solid transparent; /* forced-colors mode drops box-shadow and paints this border */
+  box-shadow: var(--shadow-border);
+}
+/* A row that scrolls sideways also clips vertically, which cut the shadow's top ring and bottom blur.
+   Pad the row so the shadow fits, and pull the margins back so the layout doesn't move. */
+.v2.cards-shadow .hrow:not(.promos) { padding-top: 2px; padding-bottom: 8px; margin-top: -2px; margin-bottom: -8px; }
+
+/* One gap for every row. 16 (twice the 8px inside a card) read too wide between the solid promo tiles; 12 by eye, as in Bolt. Tunable from DialKit. */
+.v2 .hrow { gap: var(--row-gap); }
+
+/* Recipes: the photo and name already say what it is, so the grey category line goes; the time stays. */
+.v2 .r-cat { display: none; }
+
+/* Stray sizes folded into the scale: location banner 12.5 -> body 13, stepper quantity 14/600 -> body 13 bold.
+   The status bar clock stays 16: it imitates iOS's own status bar, not the app's type. */
+.v2 .loc-text, .v2 .loc-change { font-size: var(--fs-body); }
+.v2 .loc-change { font-weight: 700; }
+.v2 .cs-hit, .v2 .cs-q { font-size: var(--fs-body); font-weight: 700; }
+
+/* Promo tiles without the outline: a solid colour tile on white already has the strongest edge on the screen.
+   The ring (~6px a side) is baked into the cropped images, so zoom them until the rounded corner crops it off;
+   the partial (green) tile's ring is a CSS border plus the image edge. */
+.v2 .promo:not(.partial) img { transform: scale(1.11); }
+.v2 .promo.partial { border: 0; }
+.v2 .promo.partial img { top: -6px; left: -6px; height: calc(100% + 12px); }
+
+/* Header: chat | address (centered title) | 2x2, like an iOS nav bar and Wolt.
+   The scooter icon goes: "მიტანა · 34 წუთი" under the address already says it's delivery.
+   Both side slots are the same width so the address sits on the true center line. */
+.v2 .app-header { display: grid; grid-template-columns: 64px minmax(0, 1fr) 64px; gap: 8px; padding: 8px 16px 12px; }
+.v2 .app-header > .circle-ic { grid-column: 1; grid-row: 1; justify-self: start; }
+.v2 .app-header > .addr { grid-column: 2; grid-row: 1; justify-content: center; text-align: center; min-width: 0; }
+.v2 .app-header > .pill-2x2 { grid-column: 3; grid-row: 1; justify-self: end; padding: 0 14px; }
+.v2 .addr > .circle-ic { display: none; }
+.v2 .addr-text { flex: 0 1 auto; align-items: center; max-width: 100%; }
+.v2 .addr-line { justify-content: center; max-width: 100%; }
+
+/* Header sides match: same grey fill on chat and 2x2 (2x2 keeps green text) so the centered layout balances. */
+.v2 .app-header > .pill-2x2 { background: var(--fill); color: var(--green); }
+/* Green is for things you can tap; the delivery time is information. */
+.v2 .addr-sub b { color: inherit; font-weight: 400; }
+
+/* Recipe cards show the dish only, cut off its coloured background, on the same grey tile as products and
+   categories. The ingredient strip and dashed line under the dish are unreadable at card size, so they're gone. */
+.v2 .r-img { display: grid; place-items: center; aspect-ratio: 100 / 64; padding: 8px 16px; background: var(--fill); }
+.v2 .recipe img { width: 100%; height: 100%; aspect-ratio: auto; object-fit: contain; border-radius: 0; mix-blend-mode: multiply; }
+.v2.cards-shadow .r-img { background: var(--surface); border: 1px solid transparent; box-shadow: var(--shadow-border); }
+
+/* Banner: a card in a row instead of a full-width ad. 88% wide so the next slide peeks in, as every other row
+   does, which also makes the dots redundant. Same gap and radius as the rows. */
+.v2 .banner { gap: var(--row-gap); padding: 0 16px; scroll-padding: 0 16px; }
+.v2 .banner-slide { width: 88%; padding: 0; scroll-snap-align: start; }
+.v2 .banner-slide img { height: auto; aspect-ratio: 1076 / 479; }
+.v2 .dots { display: none; }
+
+/* Two weights only (400 / 700): the address and 2x2 were 500 / 600 from the live app. */
+.v2 .addr-line { font-weight: 700; }
+.v2 .pill-2x2 { font-weight: 700; }
+.v2 .cart-badge { font-weight: 700; }
+/* One weight for a label in every state: the selected one is marked by colour and the bubble, never by turning bold
+   (a weight change resizes the word and makes the row jump). Same rule for picked rows and cards below. */
+.v2 .tab .tab-label, .v2 .tab.on .tab-label { font-weight: 500; }
+/* Price to name is 4 everywhere: the stepper's older .pcard.corner rule (6px) was more specific. */
+.v2 .pcard.corner .pprice { margin-bottom: 4px; }
+/* Out of stock is not a sale: neutral badge, not the red tint. Muted on white is 4.84:1. */
+.v2 .badge.gray { background: var(--surface); color: var(--muted); font-size: var(--fs-meta); padding: 3px 8px; }
+
+/* ---------- Section header as one tap target ----------
+   The button fills the row edge to edge and is 44px tall, so the margins shrink by 6px each side to keep the
+   same 32 / 12 rhythm. Press dims the content, like an iOS text button. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.v2 .home .sec-head.sec-link { margin: 26px 0 6px; }
+.v2 .sec-head.sec-link { padding: 0; }
+.v2 .sec-link h2 { flex: 1; min-width: 0; overflow: visible; }
+.v2 .sec-btn {
+  display: flex; align-items: center; gap: 2px; width: 100%; min-height: 44px; padding: 0 16px;
+  font: inherit; color: inherit; text-align: left; transition: opacity .15s ease-out;
+}
+.v2 .sec-btn:active { opacity: .55; }
+.v2 .sec-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v2 .sec-row .sec-text { flex: 1; }
+.v2 .sec-row .all-btn { flex: none; height: auto; margin-right: -3px; color: var(--green); }
+.v2 .sec-chev { flex: none; color: var(--muted); margin-top: 1px; transition: translate .15s ease-out; }
+@media (prefers-reduced-motion: no-preference) { .v2 .sec-btn:active .sec-chev { translate: 2px 0; } }
+.v2 .sec-btn:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; border-radius: 12px; }
+
+/* ---------- Address sheet (see AddressSheetV2) ---------- */
+.v2 .as-head { display: flex; align-items: center; justify-content: space-between; height: 48px; margin: -8px 0 8px; padding: 0 8px 0 16px; } /* 8 + 8 inset of the 32 circle in its 48 tap area = 16 */
+.v2 .v2s .as-title { min-width: 0; font-size: var(--fs-title); font-weight: 700; animation: as-fade .2s var(--ease-out); }
+@keyframes as-fade { from { opacity: 0; } } /* the title changes with the tab: fade, so it doesn't jump */
+.v2 .as-close { display: grid; place-items: center; flex: none; width: 48px; height: 48px; color: var(--muted); -webkit-tap-highlight-color: transparent; }
+.v2 .as-close span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--fill); transition: scale .15s var(--ease-out); }
+.v2 .as-close:active span { scale: .96; }
+.v2 .as-close:focus-visible { outline: none; }
+.v2 .as-close:focus-visible span { outline: 2px solid var(--green); outline-offset: 2px; }
+.v2 .as-seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; height: 36px; margin: 0 16px 8px; padding: 4px; border-radius: 18px; background: var(--fill); } /* a control, so a pill; 4 inset, thumb 28 */
+.v2 .as-seg button { position: relative; z-index: 1; font-size: var(--fs-body); font-weight: 700; color: var(--muted); transition: color .15s var(--ease-out); } /* both bold, so labels never change width; 4.73:1 on the track */
+.v2 .as-seg button.on { color: var(--text); }
+.v2 .as-thumb { position: absolute; top: 4px; left: 4px; width: calc(50% - 4px); height: calc(100% - 8px); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-raised); transition: transform .3s var(--ease-ios); /* same curve as the tab-bar bubble */ }
+.v2 .as-search { display: flex; align-items: center; gap: 8px; height: 40px; margin: 0 16px 8px; padding: 0 4px 0 12px; border-radius: 20px; background: var(--fill); color: var(--muted); } /* a pill, like every control */
+.v2 .as-search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; font: inherit; font-size: var(--fs-lead); color: var(--text); caret-color: var(--green); }
+.v2 .as-search input::placeholder { color: var(--muted); }
+.v2 .as-search:focus-within { box-shadow: inset 0 0 0 1px var(--green); }
+.v2 .as-clear { display: grid; place-items: center; flex: none; width: 32px; height: 32px; color: var(--muted); }
+.v2 .as-list { max-height: 224px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; } /* fits its rows, no blank space; past 3.5 rows it scrolls and the cut row says so */
+.v2 .as-list::-webkit-scrollbar { display: none; }
+.v2 .as-list.pickup { max-height: 256px; } /* both headings and the first nearby store in full, the next one cut so it says "scroll" */
+/* Group headings in pickup: they say why a store 3 km away sits above one 200 m away */
+.v2 .as-group { padding: 8px 16px 0; margin-bottom: -2px; font-size: var(--fs-meta); line-height: 16px; font-weight: 700; color: var(--muted); } /* measured on the letters at real size: 24 above, 12 to its first store (8 crowded the row) */
+.v2 .as-group:first-child { padding-top: 12px; } /* + the search's 8: same 24 as the second heading */
+.v2 .as-empty { padding: 24px 16px; text-align: center; font-size: var(--fs-body); color: var(--muted); }
+.v2 .as-item { position: relative; }
+/* No dividers: the 40pt icon slots and 64pt rows already make the rhythm (tried with inset hairlines, user preferred without) */
+.v2 .as-row { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 0 16px; text-align: left; transition: background-color .15s var(--ease-out); }
+.v2 .as-item.has-edit .as-row { padding-right: 64px; } /* room for the edit button: 8 + 48 + 8 */
+.v2 .as-row:not(.as-static):active { background: var(--fill); }
+.v2 .as-ic { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--fill); color: var(--text); }
+.v2 .as-txt { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.v2 .as-line { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.v2 .as-line b { overflow: hidden; font-size: var(--fs-lead); font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
+.v2 .as-sub { overflow: hidden; font-size: var(--fs-body); color: var(--muted); white-space: nowrap; text-overflow: ellipsis; }
+.v2 .as-check { flex: none; color: var(--green); } /* state sits by the name */
+/* Edit: an action, so it takes the right-hand slot. 44 tap area, centred under the X (both 9 + 22 from the edge). */
+.v2 .as-edit { position: absolute; top: 50%; right: 8px; display: grid; place-items: center; width: 48px; height: 48px; margin-top: -24px; border-radius: 50%; color: var(--muted); transition: scale .15s var(--ease-out); -webkit-tap-highlight-color: transparent; }
+.v2 .as-edit:active { scale: .96; }
+.v2 .as-edit:focus-visible { outline: 2px solid var(--green); outline-offset: -4px; }
+/* Address details step */
+.v2 .as-form { display: flex; flex-direction: column; }
+.v2 .as-fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 8px; padding: 8px 16px 0; }
+.v2 .as-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.v2 .as-field.wide { grid-column: 1 / -1; }
+.v2 .as-field span { padding-left: 12px; font-size: var(--fs-meta); color: var(--muted); }
+.v2 .as-field input { width: 100%; height: 40px; padding: 0 12px; border: 0; border-radius: 20px; outline: 0; background: var(--fill); font: inherit; font-size: var(--fs-lead); color: var(--text); caret-color: var(--green); }
+.v2 .as-field input::placeholder { color: var(--muted); }
+.v2 .as-field input:focus { box-shadow: inset 0 0 0 1px var(--green); }
+/* The one filled action on this step. Solid green stays the cart's, so the save button is dark. */
+.v2 .as-save { height: 48px; margin: 24px 16px 0; border-radius: 24px; background: var(--text); color: var(--surface); font-size: var(--fs-lead); font-weight: 700; transition: scale .15s var(--ease-out); }
+.v2 .as-save:active { scale: .96; }
+.v2 .as-save:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+/* Cart total is centred on the cart, not pinned to its corner like a count: a price is too wide for that,
+   and centred it grows both ways instead of into the heart. translate, so the bump animation's scale still applies. */
+.v2 .tab-ic .cart-badge { left: 50%; top: -9px; translate: -50% 0; }
+
+/* Warning (icon + text) centres under the street + chevron, measured on the visible ink: 2.5px left. */
+.v2 .addr-sub.warn { translate: -2.5px 0; }
+
+/* ---------- Motion, round 1 (Emil Kowalski's animations.dev rules) ----------
+   Sheet (category picker; the address sheet is Vaul, below): the iOS sheet curve, 350 ms in, 300 ms out (exits are shorter). The backdrop shares each timing, so they move as one. */
+.v2 .sheet { transition: transform .3s var(--ease-ios); }
+.v2 .overlay.in .sheet { transition: transform .35s var(--ease-ios); }
+.v2 .overlay .sheet.dragging { transition: none; }
+.v2 .sheet-layer .backdrop { transition: opacity .3s var(--ease-ios); }
+.v2 .sheet-layer.in .backdrop { transition-duration: .35s; }
+/* The sheet layer sits over the status bar (80), so the dim covers the whole screen like iOS. The home indicator (90) stays on top. */
+.v2 .sheet-layer { z-index: 85; }
+
+/* Address sheet on Vaul (overlays.jsx VaulSheet). Vaul's own CSS runs the keyframes, which start on mount, so every open
+   looks the same. In: Vaul's own iOS curve at 350, not 500: the sheet is under half the screen, and 500's long settle read as dramatic. Out: 300. Over the status bar, under the home indicator. */
+.vsheet-overlay { position: absolute; inset: 0; z-index: 85; background: rgba(0,0,0,.42); }
+.vsheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 86; display: flex; flex-direction: column; max-height: 92%;
+  padding-bottom: 34px; background: #fff; border-radius: 22px 22px 0 0; outline: none; }
+.vsheet::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 200%; background: inherit; } /* white under a pull up */
+.v2 [data-vaul-drawer][data-state=open], .v2 [data-vaul-overlay][data-state=open] { animation-duration: .35s; }
+.v2 [data-vaul-drawer][data-state=closed], .v2 [data-vaul-overlay][data-state=closed] { animation-duration: .3s; }
+
+/* Height follows the view (tab or step) on the same curve; clipped only while it moves, so focus rings aren't cut */
+.v2 .as-body.anim { overflow: hidden; transition: height .3s var(--ease-ios); }
+/* New content enters with a small directional hint: 8px, a 2px blur, a fade. --dir: 1 from the right (forward), -1 from the left. */
+.v2 .as-enter { animation: as-in .3s var(--ease-ios) both; }
+@keyframes as-in { from { opacity: 0; translate: calc(var(--dir, 1) * 8px) 0; filter: blur(2px); } }
+/* The ✓ you just picked: scale .25 → 1, blur 4 → 0, before the sheet closes. Not on open: only a new pick animates. */
+.v2 .as-check.fresh { animation: as-check-in .2s cubic-bezier(0.2, 0, 0, 1) both; }
+@keyframes as-check-in { from { opacity: 0; scale: .25; filter: blur(4px); } }
+/* Our own pressed grey, so no system tap flash on top of it */
+.v2 .as-row, .v2 .as-seg button { -webkit-tap-highlight-color: transparent; }
+
+/* Home: one press value, felt not seen, easing back on release instead of snapping */
+.v2 .pill-2x2, .v2 .circle-ic, .v2 .all-btn, .v2 .cat-card, .v2 .tab-ic, .v2 .cs-hit, .v2 .cs-btn { transition: transform .15s var(--ease-out); }
+.v2 .add { transition: transform .15s var(--ease-out), background-color .15s; }
+.v2 .pill-2x2:active, .v2 .circle-ic:active, .v2 .all-btn:active, .v2 .cat-card:active, .v2 .tab:active .tab-ic,
+.v2 .add:not(:disabled):active, .v2 .cs-hit:active, .v2 .cs-btn:active { transform: scale(.96); }
+/* Constant motion is linear */
+.v2 .sk::after { animation-timing-function: linear; }
+
+/* Round 2: the title row drags the sheet too, so the browser must not pan there; a drag never selects text (fields still can) */
+.v2 .as-head { touch-action: none; }
+.v2 .addr-sheet { user-select: none; -webkit-user-select: none; }
+.v2 .addr-sheet input, .v2 .addr-sheet textarea { user-select: text; -webkit-user-select: text; }
+
+/* ---------- Motion, round 3 ---------- */
+/* Product rows settle on a card edge, 16 from the side, like the banner. Proximity, so a short nudge isn't forced. Off while a mouse drags. */
+.v2 .hrow { scroll-snap-type: x proximity; }
+.v2 .hrow > * { scroll-snap-align: start; }
+.v2 .hrow.dragging { scroll-snap-type: none; }
+/* Quantity: + rises from below (qtyIn), − drops from above */
+.v2 .cs-q.down, .v2 .cs-num span.down { animation-name: qtyDown; }
+@keyframes qtyDown { from { transform: translateY(-5px); opacity: 0; } to { transform: none; opacity: 1; } }
+/* Cart total: a pulse, not a jump. 1.28 was a lot on 12px text. Scale only, so the centring translate stays. */
+.v2 .cart-badge.bump { animation: bump-v2 .3s var(--ease-out); }
+@keyframes bump-v2 { 35% { transform: scale(1.12); } }
+
+/* Reduced motion: gentler, not zero. Movement goes; fades that explain a change stay (short).
+   The !important beats the global "everything instant" rule in index.css. Dragging still follows the finger. */
+@media (prefers-reduced-motion: reduce) {
+  .v2 .sheet { transform: none; opacity: 0; transition: opacity .2s ease !important; }
+  .v2 .overlay.in .sheet { opacity: 1; }
+  .v2 .sheet-layer .backdrop { transition: opacity .2s ease !important; }
+  .v2 [data-vaul-drawer][data-state=open] { animation: as-fade .2s ease both !important; }
+  .v2 [data-vaul-drawer][data-state=closed] { animation: fadeOut .2s ease both !important; }
+  .v2 [data-vaul-overlay] { animation-duration: .2s !important; animation-timing-function: ease !important; }
+  .v2 .as-enter, .v2 .v2s .as-title { animation: as-fade .2s ease both !important; }
+  .v2 .as-check.fresh { animation: as-fade .15s ease both !important; }
+  .v2 .cs-q, .v2 .cs-num span, .v2 .cs-hit, .v2 .cs-btn { animation: fadeIn .15s ease both !important; }
+  .v2 .cart-badge.bump { animation: none !important; }
+  .v2 .fade-in { animation: fadeIn .2s ease both !important; }
+  .v2 .sk::after { animation: none !important; opacity: 0; } /* the shimmer is decoration: none at all */
+}
+
+/* ---------- Search (visual polish) ----------
+   One list row for the whole app (the address sheet's): 16 sides, 12 gap, --fs-lead name at 500, --fill press. No dividers.
+   500, not 400: Georgian has no capitals, so a regular row name read thin next to its picture. Bold (700) stays for headings and the picked row.
+   Type on the scale (17/15/13/12), spacing on the 4px grid, greys from --muted. */
+.v2 .search-top { position: relative; z-index: 2; padding: 8px 16px; transition: box-shadow .2s var(--ease-out); }
+/* Once content scrolls under it, the home header's shadow: one depth rule across screens */
+.v2 .search-top.scrolled { box-shadow: var(--shadow-header); }
+/* Fill only, like the home and address-sheet search; focus is the green ring the address search uses */
+.v2 .search-box { height: 40px; padding: 0 4px 0 12px; border: 0; border-radius: 20px; background: var(--fill); color: var(--muted); transition: box-shadow .15s var(--ease-out); }
+.v2 .search-box.focus { border: 0; box-shadow: inset 0 0 0 1px var(--green); }
+.v2 .search-box > svg:first-child { width: 20px; height: 20px; flex: none; }
+.v2 .search-box input { height: 100%; font-size: var(--fs-lead); caret-color: var(--green); }
+.v2 .search-box input::placeholder { color: var(--muted); }
+.v2 .search-box .clear { width: 32px; height: 32px; margin: 0; color: var(--muted); }
+
+.v2 .search-idle .sec-title { margin: 32px 0 8px; }
+.v2 .search-idle > .sec-title:first-child { margin-top: 16px; }
+/* After a list row, 16: the 48 row already leaves ~14 under its text, so text to heading lands ~32, like home's sections */
+.v2 .search-idle .recent + .sec-title { margin-top: 16px; }
+
+/* Recent searches: 48 rows, clock, term, a visible × (swipe still deletes). The red action shows only while swiped. */
+.v2 .recent { padding: 0; }
+.v2 .recent-row { border-bottom: 0; }
+.v2 .recent-row:not(.open) .recent-del { visibility: hidden; }
+.v2 .recent-fg { height: 48px; padding-left: 16px; gap: 12px; font-size: var(--fs-lead); font-weight: 500; color: var(--text); }
+.v2 .recent-fg > svg:first-child { flex: none; color: var(--muted); }
+.v2 .recent-fg > span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.v2 .recent-x { display: grid; place-items: center; flex: none; width: 48px; height: 48px; color: var(--muted); -webkit-tap-highlight-color: transparent; }
+.v2 .recent-x:active svg { scale: .9; }
+.v2 .recent-x svg { transition: scale .15s var(--ease-out); }
+
+/* Category rows: 48 tile (the home tile, small), name, chevron. Same row for the shortcut above results. */
+.v2 .cat-list { padding: 0; }
+.v2 .cat-li, .v2 .sx-cat { display: flex; align-items: center; gap: 12px; width: 100%; height: 64px; margin: 0; padding: 0 16px; border: 0; border-radius: 0;
+  background: none; text-align: left; font-size: var(--fs-lead); font-weight: 500; color: var(--text); transition: background-color .15s var(--ease-out); -webkit-tap-highlight-color: transparent; }
+.v2 .cat-li:active, .v2 .sx-cat:active { transform: none; background: var(--fill); }
+.v2 .cl-ic { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 4px; border-radius: 12px; background: var(--fill); }
+.v2 .cl-ic img, .v2 .sx-cat .cl-ic img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; clip-path: inset(3px 0); }
+.v2 .cl-name, .v2 .sx-cat-text { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.v2 .cl-chev, .v2 .sx-cat > svg { flex: none; width: 20px; height: 20px; color: var(--muted); }
+.v2 .sx-cat-kicker { display: none; }
+.v2 .sx-cat-name { font-size: var(--fs-lead); font-weight: 500; }
+
+/* Results */
+.v2 .results { padding: 8px 16px 24px; }
+.v2 .results .grid3 { gap: 16px 8px; }
+.v2 .sx-cats { margin: 0 -16px 16px; }
+/* Short results: "see more" + the category row, under the grid. The label is the address sheet's group heading. */
+.v2 .sx-more { margin-top: 24px; }
+.v2 .sx-more-head { margin: 0 0 4px; font-size: var(--fs-meta); line-height: 16px; font-weight: 700; color: var(--muted); }
+.v2 .sx-more .sx-cats { margin-bottom: 0; }
+.v2 .sx-hint { margin: 0 0 12px; font-size: var(--fs-body); line-height: 16px; color: var(--muted); }
+.v2 .sx-hint b { font-weight: 700; color: var(--text); } /* not green: green means you can tap it */
+.v2 .sx-chips { gap: 8px; margin: 0 0 16px; font-size: var(--fs-body); color: var(--muted); }
+.v2 .sx-chip { height: 32px; border-radius: 16px; font-size: var(--fs-body); font-weight: 700; }
+
+/* No results: a plain line, not a box. The products below are what to act on. */
+.v2 .sx-msg { display: block; margin: 16px 16px 0; padding: 0; border-radius: 0; background: none; }
+.v2 .sx-msg svg { display: none; }
+.v2 .sx-msg-title { font-size: var(--fs-lead); font-weight: 700; line-height: 20px; }
+.v2 .sx-msg-sub { margin-top: 4px; font-size: var(--fs-body); line-height: 16px; color: var(--muted); }
+.v2 .sx-none .sx-cats { margin: 8px 0 0; padding: 0; }
+.v2 .sx-none .sec-head { margin: 32px 0 12px; }
+
+/* Names are 500 everywhere (tiles, rows, cards): Georgian has no capitals and reads thin at 400 next to a photo.
+   The free-delivery sentence is 500 too, in text/secondary: grey sets it back so the 700 amount in text/primary leads. */
+.v2 .pname, .v2 .r-name { font-weight: 500; }
+.v2 .dbar.dock:not(.done) .dock-text { font-weight: 500; color: var(--muted); }
+.v2 .dbar.dock:not(.done) .dock-text b { color: var(--text); }
+.v2 .dock-goal { font-size: var(--fs-body); font-weight: 500; } /* same style as the sentence: one text style per row */
+/* Free-delivery line: plain inline text, so the amount is spaced like any other word.
+   It was a flex row: the 4px gap plus the amount's .25em margin left ~7px holes around it. The done state keeps flex for its check icon. */
+.v2 .dbar.dock:not(.done) .dock-text { display: block; }
+.v2 .dock-text b { margin: 0; }
+
+/* ---------- Cart (polished) ----------
+   One white surface. Rows, not bordered cards; photos on the grey tile like every other picture; borders only
+   as the one divider above the total. Sizes from the type scale, spacing on the 4px grid. */
+.v2 .vc-top { flex: none; position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 4px 0 16px; background: var(--surface); transition: box-shadow .2s var(--ease-out); } /* tab root: title left, lined up with the rows at 16 */
+.v2 .vc-top.scrolled { box-shadow: var(--shadow-header); }
+.v2 .vc-top h1 { font-size: var(--fs-page); line-height: 28px; font-weight: 700; }
+/* Clearing is rare and destructive: quiet grey text, not a red button. An undo follows. */
+.v2 .vc-clear { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 22px; color: var(--text); transition: background-color .15s ease; } /* a plain bin, not red (Bolt); the undo makes it safe */
+.v2 .vc-clear:active { background: var(--fill); }
+
+.v2 .vc-scroll { padding: 0 0 224px; } /* tab bar 88 + pinned bar 112 (line 28 + button 48 + padding) + 24 */
+
+/* Items */
+.v2 .vc-items { padding: 8px 0 0; }
+.v2 .vc-row { display: flex; align-items: center; gap: 12px; padding: 8px 16px; }
+.v2 .vc-tile { flex: none; display: grid; place-items: center; width: 64px; height: 64px; padding: 4px; border-radius: 16px; background: var(--fill); }
+.v2 .vc-tile img { max-width: 100%; max-height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.v2 .vc-main { flex: 1; min-width: 0; }
+.v2 .vc-name { display: -webkit-box; overflow: hidden; font-size: var(--fs-body); line-height: 16px; font-weight: 500; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.v2 .vc-price { display: flex; align-items: baseline; gap: 4px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.v2 .vc-price .now { font-size: var(--fs-lead); line-height: 20px; font-weight: 700; }
+.v2 .vc-price .now.red { color: var(--price-red); }
+.v2 .vc-price .old { font-size: var(--fs-meta); color: var(--muted); text-decoration: line-through; }
+/* Stepper: the grey pill, green signs. The minus turns into a bin on the last step. */
+.v2 .vc-step { flex: none; display: flex; align-items: center; height: 36px; border-radius: 18px; background: var(--fill); color: var(--green); }
+.v2 .vc-step button { position: relative; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 18px; transition: scale .15s var(--ease-out); }
+.v2 .vc-step button::before { content: ''; position: absolute; inset: -4px 0; } /* 44pt tall tap area */
+.v2 .vc-step button:not(:disabled):active { scale: .96; }
+.v2 .vc-qty { min-width: 24px; text-align: center; font-size: var(--fs-body); font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.v2 .vc-track { display: block; height: 4px; overflow: hidden; border-radius: 2px; background: var(--fill); }
+.v2 .vc-track span { display: block; height: 100%; border-radius: 2px; background: var(--green); transform-origin: left; transition: transform .4s var(--ease-out); }
+/* Delivery line docked above the checkout button: message/delivery style (13/500 grey, amounts 700 dark). */
+.v2 .vc-dock { margin-bottom: 12px; }
+.v2 .vc-dock-text { overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-body); line-height: 16px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.v2 .vc-dock-text b { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.v2 .vc-dock .vc-track { margin-top: 8px; }
+.v2 .vc-dock.done .vc-dock-text { display: flex; align-items: center; gap: 4px; font-weight: 700; color: var(--green); } /* flex only here, for the check: in the sentence a flex gap left holes around the amounts */
+
+/* Summary */
+.v2 .vc-sum { margin: 24px 16px 0; }
+.v2 .vc-sum-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; font-size: var(--fs-lead); }
+.v2 .vc-sum-row .num { font-weight: 500; font-variant-numeric: tabular-nums; }
+.v2 .vc-sum-row .num.free { font-weight: 700; color: var(--green); }
+.v2 .vc-sum-row.total { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); min-height: 48px; font-size: var(--fs-title); font-weight: 700; }
+.v2 .vc-sum-row.total .num { font-weight: 700; }
+
+/* Sections the Home way: space and a bold title, no bands or backgrounds. 32 above a title, 12 below
+   (the 44-high "ყველა" row takes 6 of each), as .v2 .home .sec-head. */
+.v2 .vc .sec-head { margin: 32px 0 12px; }
+.v2 .vc .sec-head.sec-link { margin: 26px 0 6px; }
+
+
+/* Pinned checkout: the one solid-green button. Label left, total right, as in the live app. */
+.v2 .vc-cta { position: absolute; left: 0; right: 0; bottom: 88px; z-index: 19; padding: 12px 16px 8px; background: var(--surface); box-shadow: 0 2px 0 var(--surface); } /* the shadow closes the sub-pixel seam above the tab bar when the phone is scaled */
+/* Under the tab bar (z 20), so the cart total badge that pokes above the bar draws over the button's white padding.
+   The bar's own fade would then wash over the button, so it's off while the button is there; the button carries the fade instead. */
+.v2.tb-bubble:has(.vc-cta) .tabbar::before { display: none; }
+.v2.tb-bubble .vc-cta::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 28px; pointer-events: none; background: linear-gradient(to bottom, rgba(255,255,255,0), var(--surface)); }
+.v2:not(.tb-bubble) .vc-cta { box-shadow: 0 -0.5px 0 rgba(0,0,0,.16), 0 2px 0 var(--surface); }
+/* Solid button: one class for the cart's checkout and checkout's pay. Label left, amount right. */
+.v2 .btn-solid { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 48px; padding: 0 24px; border-radius: 24px; background: var(--green); color: var(--on-accent); font-size: var(--fs-lead); font-weight: 700; transition: scale .15s var(--ease-out); }
+.v2 .btn-solid .num { font-variant-numeric: tabular-nums; }
+.v2 .btn-solid:active { scale: .96; }
+.v2 .btn-solid:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.v2 .vc-go-sum { display: flex; align-items: baseline; gap: 8px; }
+.v2 .vc-go-sum s { font-size: var(--fs-body); font-weight: 500; } /* the price before sales, as Wolt's button shows. Solid white, 5.18:1: at 72% it was 3.47 */
+
+/* Empty */
+.v2 .vc-empty { display: flex; flex-direction: column; align-items: center; padding: 96px 32px 0; text-align: center; }
+.v2 .vc-empty-ic { display: grid; place-items: center; width: 80px; height: 80px; border-radius: 40px; background: var(--fill); color: var(--muted); }
+.v2 .vc-empty h2 { margin-top: 24px; font-size: var(--fs-title); font-weight: 700; }
+.v2 .vc-empty p { margin-top: 8px; font-size: var(--fs-body); color: var(--muted); }
+/* Soft button: one class for the empty cart and the order-placed screen */
+.v2 .btn-soft { height: 48px; margin-top: 24px; padding: 0 24px; border-radius: 24px; background: var(--green-soft); color: var(--green); font-size: var(--fs-lead); font-weight: 700; transition: scale .15s var(--ease-out); }
+.v2 .btn-soft:active { scale: .96; }
+
+/* Undo after clearing */
+.v2 .vc-toast { position: absolute; left: 16px; right: 16px; bottom: 100px; z-index: 22; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 48px; padding: 0 4px 0 16px; border-radius: 24px; background: var(--text); color: var(--on-accent); font-size: var(--fs-body); font-weight: 500; animation: vcToast .2s var(--ease-out) both; }
+.v2 .vc-toast button { height: 40px; padding: 0 12px; color: var(--on-accent); font-size: var(--fs-body); font-weight: 700; }
+@keyframes vcToast { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) {
+  .v2 .vc-toast { animation: fadeIn .2s ease both; }
+  .v2 .vc-step button, .v2 .btn-solid, .v2 .btn-soft { transition: none; }
+}
+
+/* ---------- Checkout (polished) ----------
+   Rows and the segment from the address sheet, section titles and the total from the cart. No tab bar: the pay button
+   takes its place, above the home indicator. */
+.v2 .ck { background: var(--surface); }
+.v2 .ck-top { flex: none; position: relative; display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; height: 48px; padding: 0 4px; }
+.v2 .ck-top h1 { grid-column: 2; text-align: center; font-size: var(--fs-title); font-weight: 700; }
+.v2 .ck-back { grid-column: 1; grid-row: 1; display: grid; place-items: center; width: 44px; height: 44px; margin-left: 4px; border-radius: 22px; color: var(--text); transition: scale .15s var(--ease-out), background-color .15s ease; }
+.v2 .ck-back:active { scale: .96; background: var(--fill); }
+.v2 .ck-scroll { padding: 0 0 148px; } /* pay bar: 8 + total 28 + 8 + 48 + 34, + 22 for the fade */
+
+/* Delivery or pickup: the address sheet's segmented control as it is, 36 high, labels only */
+.v2 .ck-seg { margin: 8px 16px; }
+
+/* Rows: the address sheet's 64 row with a plain icon, no grey tile (Wolt, Bolt). A 32 icon column, as in iOS Settings:
+   24 icons sit at its left edge and the brand marks fill it, so every row's text starts at 60. */
+.v2 .ck-row { gap: 12px; }
+.v2 .ck-ic { flex: none; display: grid; align-items: center; justify-items: start; width: 32px; height: 24px; color: var(--text); } /* icons sit on the 16 edge with the titles and cards */
+.v2 .ck-brand { display: block; width: 32px; height: 20px; border-radius: 4px; object-fit: cover; } /* brand marks, 32×20: the 2x2 card */
+.v2 .ck-brand.pill { border-radius: 10px; } /* Zoge+ is a pill */
+/* Zoge+ under the delivery fee: its logo, one line, a switch. Text on the 60 line, like the rows above. */
+.v2 .ck-zoge { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.v2 .ck-zoge img { flex: none; }
+.v2 .ck-zoge span { flex: 1; min-width: 0; font-size: var(--fs-body); line-height: 16px; font-weight: 500; }
+.v2 .ck-chev { flex: none; color: var(--muted); }
+.v2 .ck-row.as-static { cursor: pointer; }
+
+/* Courier note field (in its sheet). The label sits inside like a placeholder,
+   then moves up and stays once you type (Wolt), so the field never loses its name. Moved with transform, not font-size. */
+.v2 .ck-field { position: relative; display: block; }
+.v2 .ck-field input { width: 100%; height: 48px; padding: 14px 48px 14px 16px; border: 0; border-radius: 24px; outline: 0; background: var(--fill); font: inherit; font-size: var(--fs-lead); line-height: 20px; color: var(--text); caret-color: var(--green); }
+.v2 .ck-field input:focus { box-shadow: inset 0 0 0 1px var(--green); }
+.v2 .ck-field input::placeholder { color: var(--muted); opacity: 1; }
+/* Note sheet: the field, a clear ✕ inside it (the search field's), the count under it, then the address sheet's save button */
+.v2 .note-body { padding: 0 16px; }
+/* The keyboard covers the home-indicator inset, so the sheet drops its 34px bottom padding */
+.v2 .note-sheet { padding-bottom: 0; }
+.v2 .ios-kb { margin-top: 16px; line-height: 0; user-select: none; }
+.v2 .ios-kb img { display: block; width: 100%; height: auto; pointer-events: none; }
+.v2 .note-clear { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 16px; color: var(--muted); }
+.v2 .note-count { margin-top: 4px; padding-right: 16px; text-align: right; font-size: var(--fs-meta); line-height: 16px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* Section titles as in the cart and on Home: 32 above, 12 below */
+.v2 .ck .sec-head { margin: 32px 0 12px; }
+/* After a 64 row the row's own padding (22 under one line) already sits above the title, so 12 more: ~32 to the letters, like after the cards and the field */
+.v2 .ck .ck-row + .sec-head { margin-top: 12px; }
+.v2 .ck .ck-row:has(.as-sub) + .sec-head { margin-top: 20px; } /* a two-line row leaves 14 under its text, not 22 */
+
+/* Choice cards (when, how to pay): controls, so they sit on the control fill like the stepper and the segment.
+   Picked: white with a 2px green ring and a ✓, so the choice never rests on colour alone. */
+.v2 .ck-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 16px; }
+.v2 .ck-cards.three { grid-template-columns: repeat(3, 1fr); }
+.v2 .ck-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; min-width: 0; min-height: 64px; padding: 12px; border-radius: 16px; background: var(--fill); color: var(--text); text-align: left; transition: scale .15s var(--ease-out), background-color .15s ease, box-shadow .15s ease; -webkit-tap-highlight-color: transparent; }
+.v2 .ck-card b { overflow: hidden; max-width: 100%; font-size: var(--fs-lead); line-height: 20px; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
+.v2 .ck-card span { overflow: hidden; max-width: 100%; font-size: var(--fs-body); line-height: 16px; color: var(--muted); white-space: nowrap; text-overflow: ellipsis; }
+.v2 .ck-card.on { background: var(--surface); box-shadow: inset 0 0 0 2px var(--green); }
+.v2 .ck-card-on { position: absolute; top: 12px; right: 12px; color: var(--green); }
+.v2 .ck-cards.three .ck-card { gap: 8px; }
+/* Adding a card is an action, not a choice: white with a dashed edge (--icon-idle, 3.4:1), never ringed or ✓ */
+.v2 .ck-card.ck-card-new { background: var(--surface); outline: 1px dashed var(--icon-idle); outline-offset: -1px; }
+.v2 .ck-card:active { scale: .96; }
+.v2 .ck-card:focus-visible, .v2 .ck-card.ck-card-new:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+/* Switch: leave at the door, Zoge+. The iOS 26 shape, as in Wolt: a long slim track with a pill knob, 60×28, knob 36×24.
+   The whole row is the tap target. */
+.v2 .ck-switch { flex: none; position: relative; width: 60px; height: 28px; margin: 0; border-radius: 14px; background: var(--control-off); appearance: none; -webkit-appearance: none; cursor: pointer; transition: background-color .2s ease; }
+.v2 .ck-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 36px; height: 24px; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-raised); transition: translate .2s var(--ease-out); }
+.v2 .ck-switch:checked { background: var(--green); }
+.v2 .ck-switch:checked::after { translate: 20px 0; }
+.v2 .ck-switch:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+/* Breakdown: the cart's rows, read-only. Under the delivery fee, what it would take to make it 0 (Bolt). */
+.v2 .ck-sum { margin-top: 24px; }
+.v2 .ck-fee { display: flex; align-items: baseline; gap: 8px; }
+.v2 .ck-fee s { font-size: var(--fs-body); color: var(--muted); }
+/* Swap: old and new value share one grid cell and crossfade (200 in, 150 out, ease-out, 2px blur bridges the two) */
+.v2 .swap { display: inline-grid; justify-items: end; align-items: center; }
+.v2 .swap[data-align=start] { justify-items: start; }
+.v2 .swap > * { grid-area: 1 / 1; }
+.v2 .swap-in { animation: swap-in .2s var(--ease-out) both; }
+.v2 .swap-out { animation: swap-out .15s var(--ease-out) both; pointer-events: none; }
+@keyframes swap-in { from { opacity: 0; filter: blur(2px); } }
+@keyframes swap-out { to { opacity: 0; filter: blur(2px); } }
+
+/* Pay bar: one button. Apple Pay is black, as Apple requires; a card pays with the cart's green. */
+.v2 .ck-cta { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 8px 16px 34px; background: var(--surface); }
+/* The total is pinned, so the amount is on screen from the first second (Wolt). The button then needs no price. */
+.v2 .ck-total { display: flex; align-items: center; justify-content: space-between; height: 28px; margin-bottom: 8px; font-size: var(--fs-title); font-weight: 700; }
+.v2 .ck-total .num { font-variant-numeric: tabular-nums; }
+.v2 .ck-pay.card { justify-content: center; }
+.v2 .ck-cta::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 28px; pointer-events: none; background: linear-gradient(to bottom, rgba(255,255,255,0), var(--surface)); }
+/* Apple Pay: black and 20px, as Apple's button guidelines require. The 2px gap and the -3px lift are optical: the logo's
+   leaf sits above its body, so centred by its box it reads low next to "Pay". */
+.v2 .ck-pay.apple { justify-content: center; gap: 2px; background: #000; font-size: 20px; font-weight: 500; }
+.v2 .ck-pay.apple svg { margin-top: -3px; }
+
+/* Placed */
+.v2 .ck-done { display: flex; flex-direction: column; align-items: center; padding: 96px 32px 0; /* same offset as the empty cart */ text-align: center; }
+.v2 .ck-done-ic { display: grid; place-items: center; width: 80px; height: 80px; border-radius: 40px; background: var(--green-soft); color: var(--green); }
+.v2 .ck-done h2 { margin-top: 24px; font-size: var(--fs-title); font-weight: 700; }
+.v2 .ck-done p { margin-top: 8px; font-size: var(--fs-body); color: var(--muted); }
+@media (prefers-reduced-motion: reduce) {
+  .v2 .swap-in, .v2 .swap-out { animation-name: as-fade; }
+  .v2 .swap-out { animation-direction: reverse; }
+  .v2 .ck-switch, .v2 .ck-switch::after, .v2 .ck-card { transition: none; }
+  .v2 .ck-back { transition: none; }
+}
+/* On the cart the points popup sat on the checkout button; lift it 8 above the button. */
+.v2:has(.vc-cta) .nudge { bottom: 208px; } /* .v2 is the screen root itself */

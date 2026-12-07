@@ -1,0 +1,180 @@
+/* Design system pages. Every class is ds-. Component previews are drawn by index.css and visual.css;
+   this file lays the pages out and un-pins what is absolute inside the phone. Scoped to .docs-system. */
+
+.docs-main.docs-system { max-width: 1160px; }
+.ds { display: grid; grid-template-columns: 184px minmax(0, 1fr); gap: 64px; align-items: start; --ds-line: #e6e6e9; --ds-soft: #fafafb; --ds-mono: ui-monospace, 'SF Mono', Menlo, monospace; }
+.ds-page { min-width: 0; max-width: 880px; }
+
+/* ---------- Sidebar ---------- */
+.ds-side { position: sticky; top: 88px; max-height: calc(100vh - 112px); overflow-y: auto; scrollbar-width: none; font-size: 14px; }
+.ds .ds-side h2 { margin: 24px 0 6px; padding: 0 10px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+.ds-side ul { list-style: none; }
+.ds-side a { display: block; padding: 6px 10px; border-radius: 8px; line-height: 20px; color: var(--muted); text-decoration: none; transition: background-color .15s, color .15s; }
+.ds-side a:hover { color: var(--text); }
+.ds-side a[aria-current] { background: var(--fill); color: var(--text); font-weight: 600; }
+.ds-side a:focus-visible, .ds-page a:focus-visible, .ds-pick button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+/* ---------- Page furniture ---------- */
+.ds-crumb { margin-bottom: 8px; }
+.ds .ds-crumb a { font-size: 13px; color: var(--muted); text-decoration: none; }
+.ds .ds-crumb a:hover { color: var(--text); }
+.ds-head .docs-lead { max-width: 640px; }
+.ds .ds-section > h2 { display: flex; align-items: center; gap: 10px; margin: 56px 0 12px; }
+.ds .ds-page h3 { margin: 32px 0 6px; font-size: 15px; line-height: 22px; font-weight: 600; }
+.ds .ds-note { margin: 0 0 16px; max-width: 640px; color: var(--muted); }
+.ds-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ds-page small { display: block; font-size: 13px; line-height: 19px; color: var(--muted); }
+
+.ds-tag { display: inline-block; flex: none; padding: 2px 8px; border-radius: 999px; font-size: 12px; line-height: 18px; font-weight: 500; letter-spacing: 0; white-space: nowrap; }
+.ds-tag[data-status='decided'] { background: #e2f3e6; color: #24613f; }
+.ds-tag[data-status='proposed'] { background: #fff3d0; color: #7a4f00; }
+.ds-tag[data-status='used'] { background: var(--fill); color: #55595e; }
+
+.ds-practices { display: grid; gap: 12px; list-style: none; }
+.ds-practices li { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: baseline; font-size: 15px; line-height: 23px; }
+.ds-practices .ds-tag { justify-self: start; }
+
+.ds-rows { border: 1px solid var(--ds-line); border-radius: 16px; padding: 0 20px; }
+.ds-row { display: grid; align-items: center; gap: 16px; padding: 14px 0; font-size: 14px; line-height: 20px; }
+.ds-row + .ds-row { border-top: 1px solid var(--ds-line); }
+.ds-row strong { font-weight: 600; overflow-wrap: anywhere; }
+.ds-row code { justify-self: start; }
+
+.ds-table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px; }
+.ds-table th, .ds-table td { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--ds-line); text-align: left; vertical-align: top; }
+.ds-table th { font-size: 12px; font-weight: 600; color: var(--muted); }
+.ds-table td:last-child, .ds-table th:last-child { padding-right: 0; }
+.ds-table strong { font-weight: 600; white-space: nowrap; }
+.ds-table small { margin-top: 2px; }
+
+/* ---------- Overview ---------- */
+.ds-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 32px; list-style: none; }
+.ds-tile { position: relative; display: grid; overflow: hidden; border: 1px solid var(--ds-line); border-radius: 16px; background: #fff; transition: border-color .15s, box-shadow .15s; }
+@media (hover: hover) and (pointer: fine) { .ds-tile:hover { border-color: #d3d3d8; box-shadow: 0 8px 24px rgb(0 0 0 / .06); } }
+.ds-tile:focus-within { border-color: var(--green); }
+.ds-tile-prev { display: grid; place-items: center; height: 184px; overflow: hidden; border-bottom: 1px solid var(--ds-line); background: var(--ds-soft); font-family: var(--font); }
+.ds-tile-copy { display: grid; gap: 2px; padding: 14px 20px 16px; font-size: 14px; line-height: 20px; color: var(--muted); }
+.ds-tile-copy a { font-size: 15px; font-weight: 600; color: var(--text); text-decoration: none; }
+.ds-tile-copy a::after { content: ''; position: absolute; inset: 0; }
+.ds-o-type { display: grid; gap: 8px; }
+.ds-o-colors { display: grid; grid-template-columns: repeat(4, 36px); gap: 10px; }
+.ds-o-colors span { width: 36px; height: 36px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .06); }
+.ds-o-space { display: grid; gap: 6px; justify-items: start; }
+.ds-o-space span { height: 8px; border-radius: 3px; background: var(--green); opacity: .75; }
+.ds-o-icons { display: grid; grid-template-columns: repeat(5, 26px); gap: 18px 22px; place-items: center; color: var(--text); }
+.ds-o-curve { width: 150px; height: 120px; }
+.ds-live.ds-o-cards { display: flex; gap: 12px; padding: 16px; background: none; box-shadow: none; transform: scale(.72); }
+
+.ds-index { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 32px; list-style: none; }
+.ds-index li { position: relative; display: grid; align-content: start; gap: 6px; padding: 16px 18px; border: 1px solid var(--ds-line); border-radius: 14px; font-size: 14px; line-height: 20px; color: var(--muted); transition: border-color .15s, box-shadow .15s; }
+@media (hover: hover) and (pointer: fine) { .ds-index li:hover { border-color: #d3d3d8; box-shadow: 0 8px 24px rgb(0 0 0 / .06); } }
+.ds-index a { font-size: 15px; font-weight: 600; color: var(--text); text-decoration: none; }
+.ds-index a::after { content: ''; position: absolute; inset: 0; border-radius: 14px; }
+.ds-index small { margin-top: 4px; font-size: 12px; }
+
+/* ---------- Typography ---------- */
+.ds-specimens { display: grid; gap: 24px; }
+.ds-type-row { grid-template-columns: minmax(0, 1.5fr) 120px 96px 88px minmax(0, 1.4fr); }
+.ds-type-sample { font-family: var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Colours ---------- */
+.ds-values { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 24px 16px; list-style: none; }
+.ds-values li { display: grid; gap: 2px; justify-items: start; font-size: 13px; line-height: 19px; }
+.ds-chip { width: 100%; height: 56px; margin-bottom: 6px; border-radius: 12px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .07); }
+.ds-hex { font-family: var(--ds-mono); }
+.ds-role-group + .ds-role-group { margin-top: 8px; }
+.ds-color-row { grid-template-columns: 28px 150px 124px minmax(0, 1fr) 200px; }
+.ds-swatch { width: 28px; height: 28px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); }
+.ds-check { display: flex; align-items: center; gap: 10px; font-size: 12px; line-height: 17px; color: var(--muted); }
+.ds-check i { display: grid; place-items: center; flex: none; width: 34px; height: 28px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); font: 700 13px/1 var(--font); }
+.ds-check b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ds-check[data-ok='false'] b { color: #c2410c; }
+
+/* ---------- Spacing ---------- */
+.ds-scale { display: grid; gap: 10px; list-style: none; }
+.ds-scale li { display: grid; grid-template-columns: 48px 1fr; align-items: center; gap: 12px; font-size: 14px; }
+.ds-scale-bar { height: 16px; border-radius: 4px; background: #cfe8d8; }
+.ds-an { width: 393px; max-width: 100%; overflow: hidden; padding-bottom: 16px; border-radius: 16px; box-shadow: 0 0 0 1px var(--ds-line); background: #fff; font-family: var(--font); }
+.ds-an-row { display: flex; align-items: stretch; }
+.ds-an-row > * { flex: none; }
+.ds-an-head { height: 32px; align-items: center; }
+.ds-an-head .ds-gut { align-self: stretch; }
+.ds-an-head b { flex: 1 1 auto; font-size: 17px; font-weight: 700; }
+.ds-an-head i { font-style: normal; font-size: 15px; font-weight: 700; color: var(--green); }
+.ds-band { display: flex; align-items: center; justify-content: center; background: rgb(10 126 55 / .16); color: #0a5c2a; font: 600 10px/1 var(--ds-mono); letter-spacing: -.02em; white-space: nowrap; }
+.ds-band[data-status='used'] { background: rgb(0 0 0 / .07); color: #55595e; }
+.ds-an-card { display: flex; flex-direction: column; width: 140px; }
+.ds-an-card .ds-band { justify-content: flex-start; padding-left: 4px; font-size: 8px; overflow: visible; }
+.ds-an-tile { position: relative; display: grid; place-items: center; height: 140px; background: var(--fill); }
+.ds-an-tile em { font: 11px/1 var(--ds-mono); color: var(--muted); }
+.ds-an-badge { position: absolute; width: 40px; height: 18px; background: var(--price-red-tint, #fdeeee); box-shadow: inset 0 0 0 1px rgb(211 42 42 / .25); }
+.ds-an-plus { position: absolute; width: 34px; height: 34px; border-radius: 17px; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .16); }
+.ds-an-price { width: 56px; height: 18px; border-radius: 4px; background: #d9d9de; }
+.ds-an-name { width: 120px; height: 11px; margin: 3px 0; border-radius: 4px; background: #ececef; }
+.ds-an-name.short { width: 72px; }
+
+/* ---------- Icons ---------- */
+.ds-icon-table td { vertical-align: middle; }
+.ds-icon-table svg { display: block; }
+.ds-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; list-style: none; }
+.ds-icons li { display: grid; gap: 2px; padding: 14px 16px; border: 1px solid var(--ds-line); border-radius: 14px; font-size: 14px; line-height: 20px; }
+.ds-icons li > span { display: grid; place-items: start; height: 32px; color: var(--text); }
+.ds-icons strong { font-weight: 600; }
+.ds-size-row { grid-template-columns: 56px minmax(0, 1fr); }
+
+/* ---------- Motion ---------- */
+.ds-curves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.ds-curves .ds-shot { padding: 16px 20px 18px; border: 1px solid var(--ds-line); border-radius: 16px; }
+.ds-curve { display: block; width: 150px; height: 120px; }
+.ds-curve-axis { fill: none; stroke: #d5d5da; stroke-width: 1; }
+.ds-curve-line { fill: none; stroke: var(--green); stroke-width: 2.5; stroke-linecap: round; }
+
+/* ---------- Component page ---------- */
+.ds-spec { margin-top: 24px; padding: 4px 20px; border-radius: 16px; background: var(--ds-soft); box-shadow: inset 0 0 0 1px var(--ds-line); }
+.ds-spec > div { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; padding: 10px 0; font-size: 14px; line-height: 21px; }
+.ds-spec > div + div { border-top: 1px solid var(--ds-line); }
+.ds-spec dt { color: var(--muted); }
+.ds-used { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--ds-line); }
+.ds .ds-used h2 { margin: 0 0 10px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+.ds-used ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; }
+.ds-used li { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 1px solid var(--ds-line); border-radius: 999px; font-size: 13px; }
+
+.ds-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+.ds-pick > span { min-width: 52px; margin-right: 4px; }
+.ds-pick button { height: 30px; padding: 0 12px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--ds-line); font-size: 13px; color: var(--text); font-variant-numeric: tabular-nums; transition: background-color .15s, box-shadow .15s; }
+.ds-pick button[aria-pressed='true'] { background: var(--text); color: #fff; box-shadow: none; }
+
+/* ---------- Live previews ---------- */
+/* .screen-root is absolute with the phone's 55px corners in the app; here it is a plain block in the page. */
+.ds-live.screen-root { position: relative; inset: auto; border-radius: 16px; box-shadow: 0 0 0 1px var(--ds-line); font-family: var(--font); line-height: normal; }
+.ds-live.ds-phone { width: 393px; max-width: 100%; } /* the phone's logical width */
+/* The docs shell styles every h2 in the page; hand the section title back to the app's own rules. */
+.ds-live.screen-root h2 { margin: 0; line-height: normal; }
+.ds-live.ds-pad-y { padding-top: 16px; padding-bottom: 16px; }
+.ds-live.ds-pad-b { padding-bottom: 16px; }
+.ds-live .banner-wrap { margin: 0; }
+.ds-live.ds-states { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; padding: 24px; }
+.ds-live .ds-still { width: 140px; margin: 0; }
+/* Bars keep their real absolute geometry inside a short box that stands in for the bottom of the phone. */
+.ds-live.ds-bottom { background: var(--ds-soft); }
+.ds-live.ds-bottom .nudge { bottom: 16px; }
+
+.ds-shot { min-width: 0; }
+.ds-shot figcaption { margin-top: 10px; max-width: 393px; font: 13px/19px -apple-system, BlinkMacSystemFont, sans-serif; color: var(--muted); }
+.ds-stack { display: grid; gap: 24px; }
+
+@media (max-width: 1000px) {
+  .ds { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .ds-side { position: static; max-height: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .ds-side ul { display: flex; flex-wrap: wrap; gap: 4px; }
+  .ds .ds-side h2 { margin: 0; }
+  .ds-index { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .ds-tiles, .ds-index, .ds-curves { grid-template-columns: minmax(0, 1fr); }
+  .ds-type-row, .ds-color-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .ds-table th:nth-child(4), .ds-table td:nth-child(4) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds *, .ds *::before, .ds *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}

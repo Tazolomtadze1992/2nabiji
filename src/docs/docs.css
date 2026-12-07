@@ -1,0 +1,15 @@
+/* Shell for the two doc pages. Page-specific styles live in system.css and decisions.css. */
+.docs { min-height: 100vh; background: #fff; color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'SF Georgian', 'Noto Sans Georgian', sans-serif; }
+.docs-nav { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 56px; padding: 0 24px; background: rgb(255 255 255 / .9); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 0.5px 0 rgb(0 0 0 / .12); }
+.docs-back { font-size: 14px; color: var(--muted); text-decoration: none; }
+.docs-back:hover { color: var(--text); }
+.docs-tabs { display: flex; gap: 4px; padding: 3px; background: var(--fill); border-radius: 10px; }
+.docs-tabs a { padding: 6px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; transition: background-color .15s, color .15s; }
+.docs-tabs a.on { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
+.docs-main { max-width: 760px; margin: 0 auto; padding: 48px 24px 96px; }
+.docs-main h1 { font-size: 32px; line-height: 38px; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
+.docs-lead { margin-top: 12px; font-size: 17px; line-height: 26px; color: var(--muted); text-wrap: pretty; }
+.docs-main h2 { margin: 56px 0 16px; font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.01em; }
+.docs-main h3 { margin: 32px 0 8px; font-size: 17px; line-height: 24px; font-weight: 600; }
+.docs-main p { font-size: 15px; line-height: 24px; text-wrap: pretty; }
+.docs-main code { font: 13px/1 ui-monospace, 'SF Mono', Menlo, monospace; padding: 2px 5px; background: var(--fill); border-radius: 5px; }
