@@ -115,7 +115,7 @@ export const SHAPE_ROLES = [
   { role: 'control/radius', px: 18, use: 'Full pill: the 36-high segmented control. Its thumb is 14 (18 − 4 inset). Checkout uses the same control.', source: '.v2 .as-seg', status: 'decided' },
   { role: 'field/radius', px: 20, use: 'Full pill: the 40-high search field.', source: '.v2 .as-search', status: 'decided' },
   { role: 'button/radius', px: 24, use: 'Full pill: the 48-high save button.', source: '.v2 .as-save', status: 'decided' },
-  { role: 'choice-card/radius', px: 16, use: 'Checkout choice cards (when, how to pay): 64 high on the control fill; picked is white with a 2px green ring and a ✓. The add-a-card action is white with a dashed --icon-idle edge.', source: '.v2 .ck-card', status: 'decided' },
+  { role: 'choice-card/radius', px: 16, use: 'Checkout choice cards (when, how to pay): 72 high on the control fill, two per row; picked is white with a 2px green ring and a ✓.', source: '.v2 .ck-card', status: 'decided' },
   { role: 'row-tile/radius', px: 16, use: 'The 64 photo tile in a cart row. The 48 tiles in category and place rows use 12.', source: '.v2 .vc-tile, .cl-ic', status: 'decided' },
   { role: 'icon-slot', px: 40, use: 'Grey circle behind a row icon. The close button is a 32 circle in a 48 tap area.', source: '.v2 .as-ic, .as-close', status: 'decided' },
 ]

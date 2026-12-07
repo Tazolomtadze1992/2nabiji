@@ -17,7 +17,12 @@ const PAY = [
   { id: 'apple', name: 'Apple Pay', Icon: I.Apple },
   { id: 'card', name: '•••• 4242', Icon: I.CardIc },
 ]
-const SLOT = 'დღეს, 18:00–19:00'
+// Scheduling: hourly slots, today from the next full hour after now (the status bar says 14:15), tomorrow from 9. Made up.
+const DAYS = [{ id: 'today', name: 'დღეს', from: 15 }, { id: 'tomorrow', name: 'ხვალ', from: 9 }]
+const LAST = 22 // the last slot ends at 22:00
+const hours = (from) => Array.from({ length: LAST - from }, (_, i) => from + i)
+const slotTime = (h) => `${h}:00–${h + 1}:00`
+const slotLabel = (s) => `${DAYS.find((d) => d.id === s.day).name}, ${slotTime(s.h)}`
 const NOTE_MAX = 200
 const PROMO_OFF = 2 // any code takes 2 ₾ off: a made-up prototype rule
 const PAY_BEAT = 900 // ms the pay button "processes" (Face ID / bank) before the order is placed
@@ -101,6 +106,48 @@ function FieldSheet({ open, title, value, placeholder, max, count, save, inputPr
   )
 }
 
+/* Pick a delivery or pickup slot: the address sheet's pattern. Head (title, ✕), a today/tomorrow segment (its thumb
+   slides; the list enters from the side the thumb moved to), then the hours. A pick shows its ✓ by the time (pops in,
+   200 ms), then the sheet closes. The list shows 5.5 rows, so the cut row says "scroll". */
+function SlotSheet({ open, title, slot, onPick, onClose }) {
+  const [day, setDay] = useState(slot?.day || 'today')
+  const [dir, setDir] = useState(1)
+  const [entered, setEntered] = useState(false)
+  const [fresh, setFresh] = useState(null)
+  const [wasOpen, setWasOpen] = useState(open)
+  if (open !== wasOpen) { setWasOpen(open); if (open) { setDay(slot?.day || 'today'); setEntered(false); setFresh(null) } }
+  const switchTo = (d) => { if (d === day) return; setDir(d === 'tomorrow' ? 1 : -1); setEntered(true); setDay(d) }
+  const timer = useRef(0)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  const pick = (h) => { setFresh(`${day}-${h}`); timer.current = setTimeout(() => onPick({ day, h }), 260) } // let the ✓ land, then close
+  return (
+    <VaulSheet open={open} onClose={onClose} className="slot-sheet v2s" label={title}>
+      <div className="as-head">
+        <h2 className="as-title">{title}</h2>
+        <button className="as-close" onClick={onClose} aria-label="დახურვა">
+          <span><I.CloseRound width="18" height="18" strokeWidth="2.67" aria-hidden="true" /></span>
+        </button>
+      </div>
+      <div className="as-seg" role="tablist" aria-label="დღე">
+        <span className="as-thumb" style={{ transform: day === 'tomorrow' ? 'translateX(100%)' : 'none' }} />
+        {DAYS.map((d) => (
+          <button key={d.id} role="tab" aria-selected={day === d.id} className={day === d.id ? 'on' : ''} onClick={() => switchTo(d.id)}>{d.name}</button>
+        ))}
+      </div>
+      <div className={`as-list slot-list ${entered ? 'as-enter' : ''}`} key={day} style={{ '--dir': dir }} role="radiogroup" aria-label={title}>
+        {hours(DAYS.find((d) => d.id === day).from).map((h) => {
+          const on = fresh ? fresh === `${day}-${h}` : slot?.day === day && slot?.h === h
+          return (
+            <button key={h} className={`as-row ${on ? 'on' : ''}`} role="radio" aria-checked={on} onClick={() => pick(h)}>
+              <span className="as-txt"><span className="as-line"><b>{slotTime(h)}</b>{on && <I.Check className={`as-check ${fresh ? 'fresh' : ''}`} width="18" height="18" aria-hidden="true" />}</span></span>
+            </button>
+          )
+        })}
+      </div>
+    </VaulSheet>
+  )
+}
+
 export default function Checkout({ onBack, onDone }) {
   const { cart, place, setPlace, addrDetails, openAddresses, openLoyalty, cardLinked } = useApp()
   const pickup = place?.mode === 'pickup'
@@ -119,7 +166,8 @@ export default function Checkout({ onBack, onDone }) {
   const [pay, setPay] = useState('apple')
   const [placed, setPlaced] = useState(false)
   const [note, setNote] = useState(details?.note || '')
-  const [sheet, setSheet] = useState(null) // 'note' | 'promo'
+  const [sheet, setSheet] = useState(null) // 'note' | 'promo' | 'slot'
+  const [slot, setSlot] = useState(null) // { day, h } once one is picked; kept when you go back to now
   const [promo, setPromo] = useState('')
   const [paying, setPaying] = useState(false)
   const [picked, setPicked] = useState(false) // a card was chosen this visit: its ✓ pops in
@@ -162,7 +210,7 @@ export default function Checkout({ onBack, onDone }) {
             <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </span>
           <h2>შეკვეთა მიღებულია</h2>
-          <p>{when === 'later' ? `${pickup ? 'წასაღებად' : 'მოგიტანთ'}: ${SLOT}` : pickup ? `მზად იქნება ${eta}: ${store.street}` : `მოგიტანთ ${eta}`}</p>
+          <p>{when === 'later' ? `${pickup ? 'წასაღებად' : 'მოგიტანთ'}: ${slotLabel(slot)}` : pickup ? `მზად იქნება ${eta}: ${store.street}` : `მოგიტანთ ${eta}`}</p>
           <button className="btn-soft" onClick={onDone}>მთავარზე დაბრუნება</button>
         </div>
       </div>
@@ -213,11 +261,11 @@ export default function Checkout({ onBack, onDone }) {
             </button>
         </Collapse>
 
-        {/* When (Wolt): now is the default, schedule is the override */}
+        {/* When (Wolt): now is the default, schedule is the override. Scheduling opens the slot sheet; a pick selects it. */}
         <SectionHead title="როდის?" />
         <div className="ck-cards" role="radiogroup" aria-label="როდის?">
-          {[['now', 'ახლავე', pickup ? `მზად იქნება ${eta}` : eta], ['later', 'დაგეგმვა', when === 'later' ? SLOT : 'აირჩიე დრო']].map(([id, name, sub]) => (
-            <button key={id} role="radio" aria-checked={when === id} className={`ck-card ${when === id ? 'on' : ''}`} onClick={() => choose(setWhen)(id)}>
+          {[['now', 'ახლავე', pickup ? `მზად იქნება ${eta}` : eta], ['later', 'დაგეგმვა', slot ? slotLabel(slot) : 'აირჩიე დრო']].map(([id, name, sub]) => (
+            <button key={id} role="radio" aria-checked={when === id} className={`ck-card ${when === id ? 'on' : ''}`} onClick={() => (id === 'later' ? setSheet('slot') : choose(setWhen)(id))}>
               <b>{name}</b><Swap k={sub} align="start"><span>{sub}</span></Swap>
               {when === id && <CardCheck fresh={picked} />}
             </button>
@@ -256,21 +304,20 @@ export default function Checkout({ onBack, onDone }) {
 
         {/* How to pay, right above the total and the button (Bolt). Adding a card is an action, so it looks like one. */}
         <SectionHead title="გადახდა" />
-        <div className="ck-cards three" role="radiogroup" aria-label="გადახდა">
+        <div className="ck-cards pay" role="radiogroup" aria-label="გადახდა">
           {PAY.map(({ id, name, Icon }) => (
             <button key={id} role="radio" aria-checked={pay === id} className={`ck-card ${pay === id ? 'on' : ''}`} onClick={() => choose(setPay)(id)}>
               <Icon width="24" height="24" aria-hidden="true" /><b>{name}</b>
               {pay === id && <CardCheck fresh={picked} />}
             </button>
           ))}
-          <button className="ck-card ck-card-new"><I.Plus width="24" height="24" aria-hidden="true" /><b>ბარათი</b></button>
         </div>
 
         {/* The breakdown, its own section so it doesn't read as part of payment. The total itself is pinned above the button. */}
         <SectionHead title="ჯამი" />
         <div className="vc-sum ck-sum">
           <div className="vc-sum-row">
-            <span>პროდუქტები</span>
+            <span>{ids.length} პროდუქტი</span>
             <span className="ck-fee">
               {before - subtotal > 0.004 && <s className="num">{fmt(before)}</s>}
               <span className="num">{fmt(subtotal)}</span>
@@ -317,6 +364,8 @@ export default function Checkout({ onBack, onDone }) {
         </button>
       </div>
 
+      <SlotSheet open={sheet === 'slot'} title={pickup ? 'წაღების დრო' : 'მიტანის დრო'} slot={slot} onClose={() => setSheet(null)}
+        onPick={(s) => { setSlot(s); setPicked(true); setWhen('later'); setSheet(null) }} />
       <FieldSheet open={sheet === 'note'} title="კომენტარი კურიერისთვის" value={note} placeholder="მაგ. დარეკე მისვლისას" max={NOTE_MAX} count save="შენახვა"
         onClose={() => setSheet(null)} onSave={(v) => { setNote(v); setSheet(null) }} />
       <FieldSheet open={sheet === 'promo'} title="პრომო კოდი" value={promo} placeholder="მაგ. NABIJI" max={20} save="გამოყენება"
