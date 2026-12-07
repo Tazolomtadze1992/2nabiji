@@ -141,8 +141,8 @@ export function BannerCardPreview() {
 export function AppHeaderPreview() {
   return (
     <div className="ds-stack">
-      <Shot label="Normal"><Live phone><Header onAddress={noop} /></Live></Shot>
-      <Shot label="Address mismatch"><Live phone><Header onAddress={noop} mismatch /></Live></Shot>
+      <Shot label="Normal"><Sandbox phone><Header onAddress={noop} /></Sandbox></Shot>
+      <Shot label="Address mismatch"><Sandbox phone><Header onAddress={noop} mismatch /></Sandbox></Shot>
     </div>
   )
 }

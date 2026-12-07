@@ -98,7 +98,7 @@ export function Typography() {
             </Sandbox>
           </Shot>
           <Shot label="label/strong for the address, meta under it, link/all style for 2x2.">
-            <Live phone><Header onAddress={noop} /></Live>
+            <Sandbox phone><Header onAddress={noop} /></Sandbox>
           </Shot>
         </div>
       </Section>

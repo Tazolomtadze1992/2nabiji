@@ -10,6 +10,7 @@ const round = (n) => Math.round(n * 100) / 100
 export function useSandbox(initial = {}) {
   const [cart, setCart] = useState(initial)
   const [place, setPlace] = useState({ mode: 'delivery', id: 'home' })
+  const [addrDetails, setAddrDetails] = useState({ home: { entrance: '2', floor: '5', apt: '18' } }) // as App.jsx seeds it
   const add = useCallback((id) => {
     setCart((c) => ({ ...c, [id]: round((c[id] || 0) + stepOf(products[id], FLAGS)) }))
   }, [])
@@ -24,7 +25,7 @@ export function useSandbox(initial = {}) {
   }, [])
   const total = useMemo(() => Object.entries(cart).reduce((s, [id, q]) => s + products[id].price * q, 0), [cart])
   return useMemo(
-    () => ({ cart, add, dec, total, flags: FLAGS, openPage: noop, openZoge: noop, setTab: noop, place, setPlace }),
-    [cart, add, dec, total, place],
+    () => ({ cart, add, dec, total, flags: FLAGS, openPage: noop, openZoge: noop, setTab: noop, place, setPlace, addrDetails, setAddrDetails, cardLinked: false }),
+    [cart, add, dec, total, place, addrDetails],
   )
 }
