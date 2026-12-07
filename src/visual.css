@@ -239,7 +239,8 @@
 .v2 .as-field input:focus { box-shadow: inset 0 0 0 1px var(--green); }
 /* The one filled action on this step. Solid green stays the cart's, so the save button is dark. */
 .v2 .as-save { height: 48px; margin: 24px 16px 0; border-radius: 24px; background: var(--green); color: var(--on-accent); font-size: var(--fs-lead); font-weight: 700; transition: scale .15s var(--ease-out); }
-.v2 .as-save:active { scale: .96; }
+.v2 .as-save:not(:disabled):active { scale: .96; }
+.v2 .as-save:disabled { opacity: .4; cursor: default; }
 .v2 .as-save:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
 /* Cart total is centred on the cart, not pinned to its corner like a count: a price is too wide for that,
@@ -406,7 +407,7 @@
 .v2 .vc-clear { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 22px; color: var(--text); transition: background-color .15s ease; } /* a plain bin, not red (Bolt); the undo makes it safe */
 .v2 .vc-clear:active { background: var(--fill); }
 
-.v2 .vc-scroll { padding: 0 0 224px; } /* tab bar 88 + pinned bar 112 (line 28 + button 48 + padding) + 24 */
+.v2 .vc-scroll { padding: 0 0 calc(var(--tabbar-h, 88px) + 136px); } /* tab bar + pinned bar 112 (line 28 + button 48 + padding) + 24 */
 
 /* Items */
 .v2 .vc-items { padding: 8px 0 0; }
@@ -450,7 +451,7 @@
 
 
 /* Pinned checkout: the one solid-green button. Label left, total right, as in the live app. */
-.v2 .vc-cta { position: absolute; left: 0; right: 0; bottom: 88px; z-index: 19; padding: 12px 16px 8px; background: var(--surface); box-shadow: 0 2px 0 var(--surface); } /* the shadow closes the sub-pixel seam above the tab bar when the phone is scaled */
+.v2 .vc-cta { position: absolute; left: 0; right: 0; bottom: var(--tabbar-h, 88px); z-index: 19; padding: 12px 16px 8px; background: var(--surface); box-shadow: 0 2px 0 var(--surface); } /* the shadow closes the sub-pixel seam above the tab bar when the phone is scaled */
 /* Under the tab bar (z 20), so the cart total badge that pokes above the bar draws over the button's white padding.
    The bar's own fade would then wash over the button, so it's off while the button is there; the button carries the fade instead. */
 .v2.tb-bubble:has(.vc-cta) .tabbar::before { display: none; }
@@ -474,7 +475,7 @@
 .v2 .btn-soft:active { scale: .96; }
 
 /* Undo after clearing */
-.v2 .vc-toast { position: absolute; left: 16px; right: 16px; bottom: 100px; z-index: 22; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 48px; padding: 0 4px 0 16px; border-radius: 24px; background: var(--text); color: var(--on-accent); font-size: var(--fs-body); font-weight: 500; animation: vcToast .2s var(--ease-out) both; }
+.v2 .vc-toast { position: absolute; left: 16px; right: 16px; bottom: calc(var(--tabbar-h, 88px) + 12px); z-index: 22; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 48px; padding: 0 4px 0 16px; border-radius: 24px; background: var(--text); color: var(--on-accent); font-size: var(--fs-body); font-weight: 500; animation: vcToast .2s var(--ease-out) both; }
 .v2 .vc-toast button { height: 40px; padding: 0 12px; color: var(--on-accent); font-size: var(--fs-body); font-weight: 700; }
 @keyframes vcToast { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) {
@@ -521,6 +522,18 @@
 .v2 .note-sheet { padding-bottom: 0; }
 .v2 .ios-kb { margin-top: 16px; line-height: 0; user-select: none; }
 .v2 .ios-kb img { display: block; width: 100%; height: auto; pointer-events: none; }
+/* Card fields: number full width, expiry and CVC side by side, 8 apart */
+.v2 .card-fields { display: grid; gap: 8px; }
+.v2 .card-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.v2 .card-fields input { padding-right: 16px; font-variant-numeric: tabular-nums; }
+/* The iOS number pad (light): grey sheet, white keys 46 high, 6 apart; digits 25 with their letters under; delete bare.
+   Its 34 bottom inset is the home indicator's. */
+.v2 .ios-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 16px; padding: 6px 6px 34px; background: #d1d4da; user-select: none; }
+.v2 .ios-pad button { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 46px; border-radius: 8px; color: #000; -webkit-tap-highlight-color: transparent; }
+.v2 .ios-pad .pad-key { background: #fff; box-shadow: 0 1px 0 rgba(0,0,0,.3); }
+.v2 .ios-pad .pad-key:active, .v2 .ios-pad .pad-del:active { background: #bcc0c8; }
+.v2 .ios-pad b { font-size: 25px; line-height: 28px; font-weight: 400; }
+.v2 .ios-pad small { font-size: 10px; line-height: 12px; font-weight: 700; letter-spacing: 2px; }
 .v2 .note-clear { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 16px; color: var(--muted); }
 .v2 .note-count { margin-top: 4px; padding-right: 16px; text-align: right; font-size: var(--fs-meta); line-height: 16px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
@@ -540,7 +553,11 @@
 .v2 .ck-card span { overflow: hidden; max-width: 100%; font-size: var(--fs-body); line-height: 16px; color: var(--muted); white-space: nowrap; text-overflow: ellipsis; }
 .v2 .ck-card.on { background: var(--surface); box-shadow: inset 0 0 0 2px var(--green); }
 .v2 .ck-card-on { position: absolute; top: 12px; right: 12px; color: var(--green); }
-.v2 .ck-cards.pay .ck-card { justify-content: space-between; } /* one height for every choice card (72): icon top, label bottom */
+.v2 .ck-cards.pay .ck-card { justify-content: space-between; }
+.v2 .ck-cards.pay.three { grid-template-columns: repeat(3, 1fr); }
+/* Adding a card is an action, not a choice: white with a dashed edge (--icon-idle, 3.4:1), never ringed or ✓ */
+.v2 .ck-card.ck-card-new { background: var(--surface); outline: 1px dashed var(--icon-idle); outline-offset: -1px; }
+.v2 .ck-card.ck-card-new:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; } /* one height for every choice card (72): icon top, label bottom */
 .v2 .ck-card:active { scale: .96; }
 .v2 .ck-card:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 

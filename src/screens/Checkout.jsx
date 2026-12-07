@@ -3,6 +3,7 @@ import { useApp } from '../ctx'
 import { products, fmt, DELIVERY_FEE, FREE_FROM, placeLabel, STORES } from '../data'
 import { SectionHead } from '../components'
 import { VaulSheet } from '../overlays'
+import CardSheet from './CardSheet'
 import * as I from '../icons'
 
 /* ---------- Checkout (visual polish) ----------
@@ -13,10 +14,7 @@ import * as I from '../icons'
 const DETAIL = [['entrance', 'სადარბაზო'], ['floor', 'სართული'], ['apt', 'ბინა']]
 const detailLine = (d) => DETAIL.filter(([k]) => d?.[k]).map(([k, l]) => `${l} ${d[k]}`).join(' · ')
 
-const PAY = [
-  { id: 'apple', name: 'Apple Pay', Icon: I.Apple },
-  { id: 'card', name: '•••• 4242', Icon: I.CardIc },
-]
+const PAY = [{ id: 'apple', name: 'Apple Pay', Icon: I.Apple }] // then the saved cards (state)
 // Scheduling: hourly slots, today from the next full hour after now (the status bar says 14:15), tomorrow from 9. Made up.
 const DAYS = [{ id: 'today', name: 'დღეს', from: 15 }, { id: 'tomorrow', name: 'ხვალ', from: 9 }]
 const LAST = 22 // the last slot ends at 22:00
@@ -167,6 +165,7 @@ export default function Checkout({ onBack, onDone }) {
   const [placed, setPlaced] = useState(false)
   const [note, setNote] = useState(details?.note || '')
   const [sheet, setSheet] = useState(null) // 'note' | 'promo' | 'slot'
+  const [cards, setCards] = useState([{ id: 'card', name: '•••• 4242', Icon: I.CardIc }]) // saved cards; the add-card sheet adds to them
   const [slot, setSlot] = useState(null) // { day, h } once one is picked; kept when you go back to now
   const [promo, setPromo] = useState('')
   const [paying, setPaying] = useState(false)
@@ -304,13 +303,15 @@ export default function Checkout({ onBack, onDone }) {
 
         {/* How to pay, right above the total and the button (Bolt). Adding a card is an action, so it looks like one. */}
         <SectionHead title="გადახდა" />
-        <div className="ck-cards pay" role="radiogroup" aria-label="გადახდა">
-          {PAY.map(({ id, name, Icon }) => (
+        {/* Three tiles fit one row; a fourth (an added card) makes it two per row. Every tile is 72 high. */}
+        <div className={`ck-cards pay ${cards.length === 1 ? 'three' : ''}`} role="radiogroup" aria-label="გადახდა">
+          {[PAY[0], ...cards].map(({ id, name, Icon }) => (
             <button key={id} role="radio" aria-checked={pay === id} className={`ck-card ${pay === id ? 'on' : ''}`} onClick={() => choose(setPay)(id)}>
               <Icon width="24" height="24" aria-hidden="true" /><b>{name}</b>
               {pay === id && <CardCheck fresh={picked} />}
             </button>
           ))}
+          <button className="ck-card ck-card-new" onClick={() => setSheet('card')}><I.Plus width="24" height="24" aria-hidden="true" /><b>ბარათი</b></button>
         </div>
 
         {/* The breakdown, its own section so it doesn't read as part of payment. The total itself is pinned above the button. */}
@@ -356,9 +357,9 @@ export default function Checkout({ onBack, onDone }) {
       <div className="ck-cta">
         <div className="ck-total"><span className="ck-total-label">სულ</span><Swap k={fmt(total)}><span className="num">{fmt(total)}</span></Swap></div>
         {/* One button: switching the card crossfades its colour and label instead of swapping buttons */}
-        <button className={`btn-solid ck-pay ${pay}`} onClick={payNow} aria-busy={paying || undefined}
+        <button className={`btn-solid ck-pay ${pay === 'apple' ? 'apple' : 'card'}`} onClick={payNow} aria-busy={paying || undefined}
           aria-label={paying ? 'მუშავდება' : pay === 'apple' ? `Apple Pay, ${fmt(total)}` : `გადახდა, ${fmt(total)}`}>
-          <Swap k={paying ? 'busy' : pay} align="center">
+          <Swap k={paying ? 'busy' : pay === 'apple' ? 'apple' : 'card'} align="center">
             {paying ? <span className="ck-spin" /> : pay === 'apple' ? <span className="ck-pay-apple"><I.Apple width="20" height="20" /> Pay</span> : <span>გადახდა</span>}
           </Swap>
         </button>
@@ -368,6 +369,11 @@ export default function Checkout({ onBack, onDone }) {
         onPick={(s) => { setSlot(s); setPicked(true); setWhen('later'); setSheet(null) }} />
       <FieldSheet open={sheet === 'note'} title="კომენტარი კურიერისთვის" value={note} placeholder="მაგ. დარეკე მისვლისას" max={NOTE_MAX} count save="შენახვა"
         onClose={() => setSheet(null)} onSave={(v) => { setNote(v); setSheet(null) }} />
+      <CardSheet open={sheet === 'card'} onClose={() => setSheet(null)} onSave={(last4) => {
+        const id = `card-${last4}`
+        setCards((c) => (c.some((x) => x.id === id) ? c : [...c, { id, name: `•••• ${last4}`, Icon: I.CardIc }]))
+        setPicked(true); setPay(id); setSheet(null)
+      }} />
       <FieldSheet open={sheet === 'promo'} title="პრომო კოდი" value={promo} placeholder="მაგ. NABIJI" max={20} save="გამოყენება"
         inputProps={{ autoCapitalize: 'characters', spellCheck: false }}
         onClose={() => setSheet(null)} onSave={(v) => { setPromo(v.toUpperCase()); setSheet(null) }} />

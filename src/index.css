@@ -57,7 +57,7 @@ body { background: #e7e9ec; min-height: 100vh; }
 /* ---------- Screens ---------- */
 .screens { position: absolute; top: 47px; left: 0; right: 0; bottom: 0; }
 .screen { position: absolute; inset: 0; display: flex; flex-direction: column; background: #fff; }
-.scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding-bottom: 96px; scrollbar-width: none; overscroll-behavior: contain; }
+.scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding-bottom: calc(var(--tabbar-h, 88px) + 8px); scrollbar-width: none; overscroll-behavior: contain; }
 .scroll::-webkit-scrollbar, .hrow::-webkit-scrollbar, .banner::-webkit-scrollbar { display: none; }
 .fade-in { animation: fadeIn .28s var(--ease-out) both; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -164,7 +164,7 @@ body { background: #e7e9ec; min-height: 100vh; }
 
 /* ---------- Tab bar ---------- */
 .tabbar {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 88px; z-index: 20; background: #fff;
+  position: absolute; left: 0; right: 0; bottom: 0; height: var(--tabbar-h, 88px); z-index: 20; background: #fff;
   border-radius: 22px 22px 0 0; box-shadow: 0 -1px 0 var(--line), 0 -4px 16px rgba(0,0,0,.05);
   display: flex; padding: 12px 4px 0;
 }
@@ -213,7 +213,7 @@ body { background: #e7e9ec; min-height: 100vh; }
 .grid3 .pcard { width: auto; }
 
 /* ---------- Stubs ---------- */
-.stub { flex: 1; display: grid; place-content: center; text-align: center; gap: 6px; padding-bottom: 88px; }
+.stub { flex: 1; display: grid; place-content: center; text-align: center; gap: 6px; padding-bottom: var(--tabbar-h, 88px); }
 .stub-title { font-size: 18px; font-weight: 600; }
 .stub-sub { font-size: 13px; color: var(--muted); }
 
@@ -311,7 +311,7 @@ body { background: #e7e9ec; min-height: 100vh; }
 .loc-change { font-size: 12.5px; font-weight: 600; color: var(--green); padding: 4px 6px; }
 .loc-x { color: #8a7a52; display: grid; place-items: center; width: 24px; height: 24px; }
 
-.nudge { position: absolute; left: 10px; right: 10px; bottom: 96px; z-index: 25; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 8px; background: #e4f6ea; border: 1px solid #bfe6cb; border-radius: 16px; box-shadow: 0 8px 24px rgba(10,126,55,.18); transform: translateY(16px); opacity: 0; transition: transform .3s var(--ease-out), opacity .2s ease-out; }
+.nudge { position: absolute; left: 10px; right: 10px; bottom: calc(var(--tabbar-h, 88px) + 8px); z-index: 25; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 8px; background: #e4f6ea; border: 1px solid #bfe6cb; border-radius: 16px; box-shadow: 0 8px 24px rgba(10,126,55,.18); transform: translateY(16px); opacity: 0; transition: transform .3s var(--ease-out), opacity .2s ease-out; }
 .nudge.in { transform: none; opacity: 1; }
 .nudge img { width: 42px; height: 42px; border-radius: 10px; flex: none; }
 .nudge-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -345,7 +345,7 @@ body { background: #e7e9ec; min-height: 100vh; }
 .cs-hit:active, .cs-btn:active { transform: scale(.88); }
 /* Improvement 3b: free-delivery progress above the tab bar */
 .dbar {
-  position: absolute; left: 12px; right: 12px; bottom: 96px; z-index: 19; height: 42px; padding: 0 12px 0 10px;
+  position: absolute; left: 12px; right: 12px; bottom: calc(var(--tabbar-h, 88px) + 8px); z-index: 19; height: 42px; padding: 0 12px 0 10px;
   display: flex; align-items: center; gap: 8px; text-align: left; overflow: hidden;
   background: #fff; border-radius: 14px; box-shadow: 0 0 0 .5px rgba(0,0,0,.08), 0 6px 18px rgba(0,0,0,.10);
   transform: translateY(12px); opacity: 0; transition: transform .28s var(--ease-out), opacity .2s ease-out;
@@ -359,8 +359,8 @@ body { background: #e7e9ec; min-height: 100vh; }
 .dbar-track { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--green-soft); }
 .dbar-track span { display: block; height: 100%; background: var(--green); transform-origin: left; transition: transform .4s var(--ease-out); }
 .dbar.done .dbar-text b { font-family: inherit; }
-.dbar.in ~ .nudge { bottom: 146px; }
-.has-dbar .scroll { padding-bottom: 146px; }
+.dbar.in ~ .nudge { bottom: calc(var(--tabbar-h, 88px) + 58px); }
+.has-dbar .scroll { padding-bottom: calc(var(--tabbar-h, 88px) + 58px); }
 @keyframes stepIn { from { transform: scale(.92); opacity: .4; } to { transform: none; opacity: 1; } }
 @keyframes qtyIn { from { transform: translateY(5px); opacity: 0; } to { transform: none; opacity: 1; } }
 .cart-badge.bump { animation: bump .36s var(--ease-out); }
@@ -417,7 +417,7 @@ body { background: #e7e9ec; min-height: 100vh; }
 /* Delivery bar A ("dock") and C ("mini"): docked to the tab bar, so the bottom of the screen is one surface.
    It slides up from behind the tab bar; the tab bar hands its rounded top and shadow to the bar. */
 .dbar.dock {
-  left: 0; right: 0; bottom: 86px; height: auto; padding: 12px 16px 12px; display: block; /* 2px tucked under the tab bar: no hairline gap at fractional scales */
+  left: 0; right: 0; bottom: calc(var(--tabbar-h, 88px) - 2px); height: auto; padding: 12px 16px 12px; display: block; /* 2px tucked under the tab bar: no hairline gap at fractional scales */
   border-radius: 22px 22px 0 0; box-shadow: 0 -1px 0 var(--line), 0 -4px 16px rgba(0,0,0,.05);
   opacity: 1; transform: translateY(100%); transition: transform .3s var(--ease-out);
 }
@@ -471,14 +471,17 @@ body { background: #e7e9ec; min-height: 100vh; }
 .tab-bubble, .ic-solid { display: none; }
 /* Side insets: five tabs edge to edge spread wider than Claude's four; 14px brings the pitch to ~72pt. */
 .tb-bubble .tabbar { padding: 5px 14px 0; }
-.tb-nolabels.tb-bubble .tabbar { padding-top: 9px; } /* 36px pill centred in the 54px above the home indicator */
+/* Icons only (Claude's bar): no label row, so the bar is 16 shorter: 8 above the 36 pill, 28 under it to the screen edge,
+   15 clear of the home indicator. Everything that sits on the tab bar follows --tabbar-h. */
+.tb-nolabels.tb-bubble { --tabbar-h: 72px; }
+.tb-nolabels.tb-bubble .tabbar { padding-top: 8px; }
 /* One indicator for the whole bar: a tab-wide slot that moves one tab-width per index, the pill centred inside it */
 .tb-bubble .tab-bubble {
   display: block; position: absolute; left: 14px; top: 5px; width: calc((100% - 28px) / 5); height: 36px; pointer-events: none;
   transform: translateX(calc(100% * var(--i))); transition: transform .42s var(--ease-ios); /* iOS-spring shape: quick off the mark, long settle, no overshoot */
 }
 .tb-bubble .tab-bubble::before { content: ''; position: absolute; left: 50%; top: 0; width: 56px; height: 36px; margin-left: -28px; border-radius: 18px; background: var(--fill); }
-.tb-nolabels.tb-bubble .tab-bubble { top: 9px; }
+.tb-nolabels.tb-bubble .tab-bubble { top: 8px; }
 @media (prefers-reduced-motion: reduce) { .tb-bubble .tab-bubble { transition: none; } }
 .tb-bubble .tab { position: relative; z-index: 1; gap: 2px; }
 /* The icon box is the pill's size, so the glyph centres in the pill on both axes. */
