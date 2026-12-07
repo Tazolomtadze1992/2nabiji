@@ -6,7 +6,7 @@
    Price is one step above the name (15 vs 13) so it leads the card, as in Bolt; they're different scripts and fonts,
    which is why this one extra size earns its place. */
 /* Named by step, not by one use: --fs-lead (15) is the line that leads, a price on a card or a name in a list. */
-.v2 { --fs-page: 20px; --fs-title: 17px; --fs-lead: 15px; --fs-body: 13px; --fs-meta: 12px; }
+.v2 { --fs-page: 17px; --fs-title: 17px; --fs-lead: 15px; --fs-body: 13px; --fs-meta: 12px; }
 /* --fs-page: only the title of a screen you reach from the tab bar (cart), left-aligned as iOS does for tab roots.
    One step above section titles so the page title and its sections don't read as equals. 24 read huge: Georgian runs large. */
 
@@ -402,7 +402,7 @@
    as the one divider above the total. Sizes from the type scale, spacing on the 4px grid. */
 .v2 .vc-top { flex: none; position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 4px 0 16px; background: var(--surface); transition: box-shadow .2s var(--ease-out); } /* tab root: title left, lined up with the rows at 16 */
 .v2 .vc-top.scrolled { box-shadow: var(--shadow-header); }
-.v2 .vc-top h1 { font-size: var(--fs-page); line-height: 28px; font-weight: 700; }
+.v2 .vc-top h1 { font-size: var(--fs-page); line-height: 24px; font-weight: 700; }
 /* Clearing is rare and destructive: quiet grey text, not a red button. An undo follows. */
 .v2 .vc-clear { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 22px; color: var(--text); transition: background-color .15s ease; } /* a plain bin, not red (Bolt); the undo makes it safe */
 .v2 .vc-clear:active { background: var(--fill); }
@@ -671,10 +671,13 @@
 /* On the cart the points popup sat on the checkout button; lift it 8 above the button. */
 .v2:has(.vc-cta) .nudge { bottom: 208px; } /* .v2 is the screen root itself */
 
-/* Favourites, After: the cart's tab-root title, the address sheet's segment, the cart's empty state with a way out */
-.v2 .fv-seg { flex: none; margin: 4px 16px 0; }
-.v2 .fv-empty { animation: fadeIn .2s var(--ease-out) both; }
-.v2 .fv-empty h2 { text-wrap: balance; }
-.v2 .fv-empty p { max-width: 280px; line-height: 20px; text-wrap: pretty; }
+/* Favourites, After: the cart's tab-root title, the address sheet's segment, then one quiet empty state centred in
+   what's left: a plain heart, the title, one line at 15 (the line that explains, so not the smallest thing here), a way out. */
+.v2 .fv-seg { flex: none; margin: 4px 16px 0; } /* 12 under the title box + 4 = 16 to the track */
+.v2 .fv-body { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 32px calc(var(--tabbar-h, 88px) + 16px); }
+.v2 .fv-empty { display: flex; flex-direction: column; align-items: center; text-align: center; animation: fadeIn .2s var(--ease-out) both; }
+.v2 .fv-empty > svg { color: var(--muted); }
+.v2 .fv-empty h2 { margin-top: 16px; font-size: var(--fs-title); line-height: 24px; font-weight: 700; text-wrap: balance; }
+.v2 .fv-empty p { margin-top: 8px; max-width: 280px; font-size: var(--fs-lead); line-height: 20px; color: var(--muted); text-wrap: pretty; }
 .v2 .fv-empty .btn-soft { margin-top: 24px; }
 @media (prefers-reduced-motion: reduce) { .v2 .fv-empty { animation-duration: .01ms; } }

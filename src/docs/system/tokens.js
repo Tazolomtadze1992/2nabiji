@@ -70,7 +70,7 @@ export const COLOR_ROLES = [
 
 // ---------- Type roles ----------
 export const TYPE_ROLES = [
-  { role: 'title/page', size: 20, weight: 700, token: '--fs-page', color: '--text', line: 28, sample: 'კალათა', use: 'The title of a screen you reach from the tab bar, on the left (iOS tab roots). One step above section titles so the two never read as equals. 24 read huge, since Georgian runs large; 20 is the Bolt Food title size. Pushed pages keep a centred 17 title with a back button.' },
+  { role: 'title/page', size: 17, weight: 700, token: '--fs-page', color: '--text', line: 24, sample: 'კალათა', use: 'The title of a screen you reach from the tab bar (cart, favourites), on the left (iOS tab roots), 16 above what follows. 20 read loud: Georgian runs large, and it fought the 17 titles below it. Pushed pages keep a centred 17 title with a back button.' },
   { role: 'title/section', size: 17, weight: 700, token: '--fs-title', color: '--text', sample: 'პოპულარული პროდუქტები', use: 'Section titles. One line, cut with an ellipsis.' },
   { role: 'price', size: 15, weight: 700, token: '--fs-lead', color: '--text', sample: '3.85 ₾', use: 'Price on a card. Red when on sale.' },
   { role: 'link/all', size: 15, weight: 700, token: '--fs-lead', color: '--green', sample: 'ყველა', use: 'The "ყველა" text link and the 2x2 pill.' },

@@ -64,12 +64,12 @@ export default function Home({ loading, onAdd, onAddress, onOpen, headerExtra, m
   const { flags, setTab } = useApp()
   const recipeList = recipes.concat(recipes.map((r) => ({ ...r, id: r.id + 'b' })))
   const recipesSection = (
-    <>
+    <div id="home-recipes">
       <SectionHead title="პოპულარული რეცეპტები" onAll={() => onOpen({ title: 'პოპულარული რეცეპტები', items: recipeList, recipes: true })} />
       <Row>
         {recipeList.map((r) => <RecipeCard key={r.id} r={r} />)}
       </Row>
-    </>
+    </div>
   )
   return (
     <div className="screen with-header">

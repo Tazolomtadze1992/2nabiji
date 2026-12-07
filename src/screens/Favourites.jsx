@@ -9,8 +9,8 @@ import * as I from '../icons'
    thumb, and an empty state that says what goes here and offers a way to find it. */
 
 const TABS = [
-  { id: 'products', name: 'პროდუქტები', before: 'თქვენ არ გაქვთ ფავორიტებში დამატებული პროდუქტები', after: 'შეინახე ის, რასაც ხშირად ყიდულობ, და მარტივად იპოვი', cta: 'პროდუქტების ნახვა' },
-  { id: 'recipes', name: 'რეცეპტები', before: 'თქვენ არ გაქვთ ფავორიტებში დამატებული რეცეპტები', after: 'შეინახე რეცეპტები, რომ მერე ინგრედიენტები ერთად იყიდო', cta: 'რეცეპტების ნახვა' },
+  { id: 'products', name: 'პროდუქტები', before: 'თქვენ არ გაქვთ ფავორიტებში დამატებული პროდუქტები', after: 'შეინახე ხშირად ნაყიდი პროდუქტები', cta: 'პროდუქტების ნახვა' },
+  { id: 'recipes', name: 'რეცეპტები', before: 'თქვენ არ გაქვთ ფავორიტებში დამატებული რეცეპტები', after: 'შეინახე რეცეპტები, რომ მერე მარტივად იპოვო', cta: 'რეცეპტების ნახვა' },
 ]
 
 const HeartOutline = (p) => (
@@ -18,6 +18,18 @@ const HeartOutline = (p) => (
     <path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 6.6-6.7l.8.8.8-.8A4.7 4.7 0 0 1 19.4 13Z" />
   </svg>
 )
+
+// Home, scrolled to its recipes row (inside the phone's scroll box, so the page around the phone stays put)
+function toRecipes(setTab) {
+  setTab('home')
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const el = document.getElementById('home-recipes')
+    const box = el?.closest('.scroll')
+    if (!box) return
+    const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 8
+    box.scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }))
+}
 
 export default function Favourites() {
   const { flags, setTab } = useApp()
@@ -51,12 +63,12 @@ export default function Favourites() {
           <button key={x.id} role="tab" aria-selected={tab === x.id} className={tab === x.id ? 'on' : ''} onClick={() => setFavTab(x.id)}>{x.name}</button>
         ))}
       </div>
-      <div className="scroll">
-        <div className="vc-empty fv-empty" key={tab}>
-          <span className="vc-empty-ic"><HeartOutline width="40" height="40" strokeWidth="2" /></span>
+      <div className="fv-body">
+        <div className="fv-empty" key={tab}>
+          <HeartOutline width="40" height="40" strokeWidth="2" />
           <h2>{tab === 'products' ? 'შენახული პროდუქტები აქ იქნება' : 'შენახული რეცეპტები აქ იქნება'}</h2>
           <p>{t.after}</p>
-          <button className="btn-soft" onClick={() => setTab('home')}>{t.cta}</button>
+          <button className="btn-soft" onClick={() => (tab === 'recipes' ? toRecipes(setTab) : setTab('home'))}>{t.cta}</button>
         </div>
       </div>
     </div>
