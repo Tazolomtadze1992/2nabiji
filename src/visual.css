@@ -561,7 +561,7 @@
 .v2 .swap { display: inline-grid; justify-items: end; align-items: center; }
 .v2 .swap[data-align=start] { justify-items: start; }
 .v2 .swap[data-align=center] { justify-items: center; }
-.v2 .ck-row > .swap { flex: 1; min-width: 0; justify-items: stretch; } /* a row's text in a Swap still fills the row, so the chevron stays at the edge */
+.v2 .ck-row > .swap:not(:last-child) { flex: 1; min-width: 0; justify-items: stretch; } /* a row's text in a Swap still fills the row, so the chevron stays at the edge */
 
 /* Collapse: rows that come and go with a mode close their space on the segment thumb's curve and clock */
 .v2 .collapse { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .3s var(--ease-ios), opacity .2s var(--ease-out); }
@@ -571,6 +571,11 @@
 /* A chosen card's ✓ pops in, as in the address sheet */
 .v2 .ck-card-on.fresh { animation: as-check-in .2s cubic-bezier(0.2, 0, 0, 1) both; }
 .v2 .ck-row.ck-info { cursor: default; }
+/* The 2x2 row's action: named, green on its soft tint, a pill like every control; 32 tall, 44 to the finger */
+.v2 .ck-activate { position: relative; height: 32px; padding: 0 12px; border-radius: 16px; background: var(--green-soft); color: var(--green); font-size: var(--fs-body); font-weight: 700; white-space: nowrap; transition: scale .15s var(--ease-out); -webkit-tap-highlight-color: transparent; }
+.v2 .ck-activate::before { content: ''; position: absolute; inset: -6px 0; }
+.v2 .ck-activate:active { scale: .96; }
+.v2 .ck-activate:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
 /* Order placed: circle, ✓ draws, then title, text, button 100 ms apart (opacity, 4px blur, 12px rise, 300 ms ease-out) */
 .v2 .ck-done > * { animation: ck-rise .3s var(--ease-out) both; }

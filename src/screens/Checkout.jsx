@@ -102,7 +102,7 @@ function FieldSheet({ open, title, value, placeholder, max, count, save, inputPr
 }
 
 export default function Checkout({ onBack, onDone }) {
-  const { cart, place, setPlace, addrDetails, openAddresses } = useApp()
+  const { cart, place, setPlace, addrDetails, openAddresses, openLoyalty, cardLinked } = useApp()
   const pickup = place?.mode === 'pickup'
   const label = placeLabel(place)
   const store = pickup && (STORES.find((s) => s.id === place.id) || STORES[0])
@@ -150,6 +150,7 @@ export default function Checkout({ onBack, onDone }) {
     payTimer.current = setTimeout(() => setPlaced(true), PAY_BEAT)
   }
   const choose = (set) => (id) => { setPicked(true); set(id) }
+  const linkedAtOpen = useRef(cardLinked) // the ✓ pops only when the card is linked during this visit
 
   if (placed) {
     return (
@@ -224,14 +225,24 @@ export default function Checkout({ onBack, onDone }) {
 
         {/* Benefits (Wolt's "Offers and savings"): 2x2 points and promo. Zoge+ sits by the fee it removes, below. */}
         <SectionHead title="შეღავათები" />
-        {/* 2x2: led by the green card people carry. Information, not a door: the points this order earns. (It used to open
-            the launch prompt "do you have a loyalty card?", which made no sense here.) */}
+        {/* 2x2, led by the green card people carry. Two states:
+            not linked: the action is named, "გააქტიურე", and opens the loyalty prompt (კი links the card);
+            linked: the points this order earns, and a ✓ by the name (the address sheet's rule: state by the name, the right
+            slot only for an action). No chevron: this row doesn't open a page. Row height stays, so nothing moves. */}
         <div className="as-row as-static ck-row ck-info">
           <span className="ck-ic"><img className="ck-brand" src="/img/2x2_card.png" alt="" draggable="false" /></span>
           <span className="as-txt">
-            <span className="as-line"><b>2x2 ბარათი</b></span>
-            <Swap k={points} align="start"><span className="as-sub">+{points} ქულა ამ შეკვეთით</span></Swap>
+            <span className="as-line">
+              <b>2x2 ბარათი</b>
+              {cardLinked && <I.Check className={`as-check ${linkedAtOpen.current ? '' : 'fresh'}`} width="16" height="16" aria-label="დაკავშირებულია" />}
+            </span>
+            <Swap k={`${cardLinked}-${points}`} align="start">
+              <span className="as-sub">{cardLinked ? `+${points} ქულა ამ შეკვეთით` : `მიიღე +${points} ქულა`}</span>
+            </Swap>
           </span>
+          <Swap k={cardLinked}>
+            {cardLinked ? <span /> : <button className="ck-activate" onClick={openLoyalty}>გააქტიურე</button>}
+          </Swap>
         </div>
         <button className="as-row ck-row" onClick={() => setSheet('promo')}>
           <span className="ck-ic"><I.Ticket /></span>

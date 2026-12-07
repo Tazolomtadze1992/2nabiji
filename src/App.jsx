@@ -52,6 +52,7 @@ export default function App() {
   const [recent, setRecent] = useState(initialRecent)
 
   const [modal, setModal] = useState(null) // 'mismatch' | 'loyalty'
+  const [cardLinked, setCardLinked] = useState(false) // 2x2 card: "კი" in the loyalty prompt links it (checkout shows the state)
   const [sheet, setSheet] = useState(null) // 'address' | 'catpicker'
   const [place, setPlace] = useState({ mode: 'delivery', id: 'home' }) // chosen in the address sheet
   // Courier details per saved address (entrance, floor, apt, note), edited in the address sheet and shown at checkout. Home is seeded, made up.
@@ -138,6 +139,7 @@ export default function App() {
     addrDetails, setAddrDetails,
     openAddresses: () => setSheet('address'),
     openLoyalty: () => setModal('loyalty'),
+    cardLinked,
   }
 
   const Profile = pick('Profile')
@@ -227,7 +229,7 @@ export default function App() {
               />
               <LoyaltyModal
                 open={modal === 'loyalty'}
-                onYes={() => setModal(null)}
+                onYes={() => { setCardLinked(true); setModal(null) }}
                 onNo={() => setModal(null)}
                 onClose={() => setModal(null)}
               />
