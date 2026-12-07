@@ -561,6 +561,7 @@
 .v2 .swap { display: inline-grid; justify-items: end; align-items: center; }
 .v2 .swap[data-align=start] { justify-items: start; }
 .v2 .swap[data-align=center] { justify-items: center; }
+.v2 .ck-row > .swap { flex: 1; min-width: 0; justify-items: stretch; } /* a row's text in a Swap still fills the row, so the chevron stays at the edge */
 
 /* Collapse: rows that come and go with a mode close their space on the segment thumb's curve and clock */
 .v2 .collapse { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .3s var(--ease-ios), opacity .2s var(--ease-out); }
