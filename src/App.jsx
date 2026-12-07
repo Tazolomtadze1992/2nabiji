@@ -47,6 +47,7 @@ export default function App() {
   const [page, setPage] = useState(null) // { catId } | { title, items }
   const [zoge, setZoge] = useState(false)
   const [checkout, setCheckout] = useState(false) // polished checkout, pushed over the tabs
+  const [ckDone, setCkDone] = useState(false) // leaving checkout after an order: it fades away instead of sliding back
   const [cart, setCart] = useState(initialCart)
   const [recent, setRecent] = useState(initialRecent)
 
@@ -131,7 +132,7 @@ export default function App() {
   const ctx = {
     cart, add, dec, flags, total, openPage, openZoge, setTab,
     replaceCart: setCart, // clear and undo in the polished cart
-    openCheckout: () => setCheckout(true),
+    openCheckout: () => { setCkDone(false); setCheckout(true) },
     secLink: dials.secLink, // section header style when visual polish is on
     place, setPlace,
     addrDetails, setAddrDetails,
@@ -203,8 +204,8 @@ export default function App() {
 
               <PageLayer
                 page={checkout && flags.visual ? true : null}
-                className="above-tabs"
-                render={() => <Checkout onBack={() => setCheckout(false)} onDone={() => { setCart({}); setTab('home') }} />}
+                className={`above-tabs ${ckDone ? 'exit-fade' : ''}`}
+                render={() => <Checkout onBack={() => setCheckout(false)} onDone={() => { setCkDone(true); setCart({}); setTab('home') }} />}
               />
 
               <PageLayer

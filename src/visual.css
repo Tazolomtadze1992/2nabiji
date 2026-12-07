@@ -525,8 +525,10 @@
 /* Section titles as in the cart and on Home: 32 above, 12 below */
 .v2 .ck .sec-head { margin: 32px 0 12px; }
 /* After a 64 row the row's own padding (22 under one line) already sits above the title, so 12 more: ~32 to the letters, like after the cards and the field */
-.v2 .ck .ck-row + .sec-head { margin-top: 12px; }
-.v2 .ck .ck-row:has(.as-sub) + .sec-head { margin-top: 20px; } /* a two-line row leaves 14 under its text, not 22 */
+.v2 .ck .ck-row + .sec-head, .v2 .ck .collapse + .sec-head { margin-top: 12px; }
+.v2 .ck .collapse:not([data-open]) + .sec-head { margin-top: 20px; } /* closed: the address row (two lines) is the one above */
+.v2 .ck .sec-head { transition: margin-top .3s var(--ease-ios); } /* moves with the collapse, not after it */
+.v2 .ck .ck-row:has(.as-sub) + .sec-head, .v2 .ck .collapse[data-open]:has(.ck-row:last-child .as-sub) + .sec-head { margin-top: 20px; } /* a two-line row leaves 14 under its text, not 22 */
 
 /* Choice cards (when, how to pay): controls, so they sit on the control fill like the stepper and the segment.
    Picked: white with a 2px green ring and a ✓, so the choice never rests on colour alone. */
@@ -558,23 +560,53 @@
 /* Swap: old and new value share one grid cell and crossfade (200 in, 150 out, ease-out, 2px blur bridges the two) */
 .v2 .swap { display: inline-grid; justify-items: end; align-items: center; }
 .v2 .swap[data-align=start] { justify-items: start; }
+.v2 .swap[data-align=center] { justify-items: center; }
+
+/* Collapse: rows that come and go with a mode close their space on the segment thumb's curve and clock */
+.v2 .collapse { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .3s var(--ease-ios), opacity .2s var(--ease-out); }
+.v2 .collapse:not([data-open]) { grid-template-rows: 0fr; opacity: 0; }
+.v2 .collapse-in { min-height: 0; overflow: hidden; }
+
+/* A chosen card's ✓ pops in, as in the address sheet */
+.v2 .ck-card-on.fresh { animation: as-check-in .2s cubic-bezier(0.2, 0, 0, 1) both; }
+.v2 .ck-row.ck-info { cursor: default; }
+
+/* Order placed: circle, ✓ draws, then title, text, button 100 ms apart (opacity, 4px blur, 12px rise, 300 ms ease-out) */
+.v2 .ck-done > * { animation: ck-rise .3s var(--ease-out) both; }
+.v2 .ck-done > :nth-child(2) { animation-delay: .25s; }
+.v2 .ck-done > :nth-child(3) { animation-delay: .35s; }
+.v2 .ck-done > :nth-child(4) { animation-delay: .45s; }
+.v2 .ck-done-ic { animation-name: ck-pop; }
+.v2 .ck-done-ic path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ck-draw .3s var(--ease-out) .12s both; }
+@keyframes ck-rise { from { opacity: 0; filter: blur(4px); translate: 0 12px; } }
+@keyframes ck-pop { from { opacity: 0; scale: .9; filter: blur(4px); } }
+@keyframes ck-draw { to { stroke-dashoffset: 0; } }
+
+/* Leaving after an order: checkout fades away (forward, not back) */
+.page-layer.exit-fade:not(.in) { transform: none; opacity: 0; transition: opacity .2s var(--ease-out); }
 .v2 .swap > * { grid-area: 1 / 1; }
 .v2 .swap-in { animation: swap-in .2s var(--ease-out) both; }
 .v2 .swap-out { animation: swap-out .15s var(--ease-out) both; pointer-events: none; }
 @keyframes swap-in { from { opacity: 0; filter: blur(2px); } }
 @keyframes swap-out { to { opacity: 0; filter: blur(2px); } }
+@keyframes fadeOut { to { opacity: 0; } } /* used by the reduced-motion sheet close; was missing, so the sheet just vanished */
 
 /* Pay bar: one button. Apple Pay is black, as Apple requires; a card pays with the cart's green. */
 .v2 .ck-cta { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 8px 16px 34px; background: var(--surface); }
 /* The total is pinned, so the amount is on screen from the first second (Wolt). The button then needs no price. */
 .v2 .ck-total { display: flex; align-items: center; justify-content: space-between; height: 28px; margin-bottom: 8px; font-size: var(--fs-title); font-weight: 700; }
 .v2 .ck-total .num { font-variant-numeric: tabular-nums; }
-.v2 .ck-pay.card { justify-content: center; }
 .v2 .ck-cta::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 28px; pointer-events: none; background: linear-gradient(to bottom, rgba(255,255,255,0), var(--surface)); }
 /* Apple Pay: black and 20px, as Apple's button guidelines require. The 2px gap and the -3px lift are optical: the logo's
    leaf sits above its body, so centred by its box it reads low next to "Pay". */
-.v2 .ck-pay.apple { justify-content: center; gap: 2px; background: #000; font-size: 20px; font-weight: 500; }
-.v2 .ck-pay.apple svg { margin-top: -3px; }
+.v2 .ck-pay { justify-content: center; transition: scale .15s var(--ease-out), background-color .2s ease; }
+.v2 .ck-pay.apple { background: #000; }
+.v2 .ck-pay-apple { display: inline-flex; align-items: center; gap: 2px; font-size: 20px; font-weight: 500; }
+.v2 .ck-pay-apple svg { margin-top: -3px; }
+.v2 .ck-pay[aria-busy] { pointer-events: none; }
+/* Spinner: linear, it shows time passing */
+.v2 .ck-spin { display: block; width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); border-top-color: var(--on-accent); animation: ck-spin .7s linear infinite; }
+@keyframes ck-spin { to { rotate: 1turn; } }
 
 /* Placed */
 .v2 .ck-done { display: flex; flex-direction: column; align-items: center; padding: 96px 32px 0; /* same offset as the empty cart */ text-align: center; }
@@ -583,6 +615,15 @@
 .v2 .ck-done p { margin-top: 8px; font-size: var(--fs-body); color: var(--muted); }
 @media (prefers-reduced-motion: reduce) {
   .v2 .swap-in, .v2 .swap-out { animation-name: as-fade; }
+  .v2 .collapse { transition: opacity .2s ease !important; }
+  .v2 .ck .sec-head { transition: none; }
+  .v2 .ck-card-on.fresh { animation: as-fade .15s ease both !important; }
+  .v2 .ck-done > *, .v2 .ck-done-ic { animation: fadeIn .2s ease both !important; }
+  .v2 .ck-done > :nth-child(n+2) { animation-delay: .1s !important; }
+  .v2 .ck-done-ic path { animation: none !important; stroke-dashoffset: 0; }
+  .v2 .ck-spin { animation-duration: 1.4s !important; } /* slower, still says "working" */
+  .v2 .page-layer { transform: none; opacity: 0; transition: opacity .2s ease !important; }
+  .v2 .page-layer.in { opacity: 1; }
   .v2 .swap-out { animation-direction: reverse; }
   .v2 .ck-switch, .v2 .ck-switch::after, .v2 .ck-card { transition: none; }
   .v2 .ck-back { transition: none; }

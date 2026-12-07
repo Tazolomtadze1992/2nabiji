@@ -19,6 +19,25 @@ const PAY = [
 ]
 const SLOT = 'დღეს, 18:00–19:00'
 const NOTE_MAX = 200
+const PROMO_OFF = 2 // any code takes 2 ₾ off: a made-up prototype rule
+const PAY_BEAT = 900 // ms the pay button "processes" (Face ID / bank) before the order is placed
+
+/* Rows that come and go with a mode (pickup hides the door and note rows, and the fee lines): the space closes on the
+   segment thumb's own curve and clock (0.3 s, --ease-ios), so the control and the content move as one. Children stay
+   mounted; closed, they're inert. grid-template-rows 0fr ↔ 1fr animates an unknown height. */
+function Collapse({ open, children }) {
+  return (
+    <div className="collapse" data-open={open || undefined} inert={!open || undefined}>
+      <div className="collapse-in">{children}</div>
+    </div>
+  )
+}
+
+/* The ✓ of a chosen card: it pops in (the address sheet's ✓: 0.25 → 1, 4px blur, 200 ms) when the choice changes,
+   and is simply there on first render. */
+function CardCheck({ fresh }) {
+  return <I.Check className={`ck-card-on ${fresh ? 'fresh' : ''}`} width="16" height="16" aria-hidden="true" />
+}
 
 /* A value that changes in place: the old one fades out as the new one fades in, in the same grid cell, so nothing
    around it moves (Emil: the user made the change; only the changed value shows motion). `k` names the value. */
@@ -36,20 +55,20 @@ function Swap({ k, align = 'end', children }) {
   )
 }
 
-/* The courier note, in its own sheet (Wolt): the one thing on screen while you type, so the keyboard never fights the
-   pinned total. The address sheet's head (title left, ✕ right) and its dark save button. ✕ or a swipe drops the draft. */
-function NoteSheet({ open, note, onSave, onClose }) {
-  const [draft, setDraft] = useState(note)
+/* One text field in its own sheet (Wolt): the courier note and the promo code. The one thing on screen while you type,
+   so the keyboard never fights the pinned total. The address sheet's head (title left, ✕ right) and its dark save
+   button. ✕ or a swipe drops the draft. */
+function FieldSheet({ open, title, value, placeholder, max, count, save, inputProps, onSave, onClose }) {
+  const [draft, setDraft] = useState(value)
   const input = useRef(null)
   const [wasOpen, setWasOpen] = useState(open)
-  if (open !== wasOpen) { setWasOpen(open); if (open) setDraft(note) }
+  if (open !== wasOpen) { setWasOpen(open); if (open) setDraft(value) }
   // Caret in once the sheet lands (after the 350 ms slide); the keyboard image rises with the sheet
   useEffect(() => {
     if (!open) return
     const t = setTimeout(() => input.current?.focus({ preventScroll: true }), 360) // preventScroll: focusing must not scroll the phone frame under the sheet
     return () => clearTimeout(t)
   }, [open])
-  const title = 'კომენტარი კურიერისთვის'
   // A press anywhere but the field keeps its focus, so the keyboard stays up as on iOS (buttons still click)
   const keepFocus = (e) => { if (e.target !== input.current) e.preventDefault() }
   return (
@@ -64,18 +83,18 @@ function NoteSheet({ open, note, onSave, onClose }) {
         <form className="as-form" onSubmit={(e) => { e.preventDefault(); onSave(draft.trim()) }}>
           <div className="note-body" data-vaul-no-drag>
             <div className="ck-field">
-              <input ref={input} value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={NOTE_MAX} placeholder="მაგ. დარეკე მისვლისას" aria-label={title} autoComplete="off" enterKeyHint="done" />
+              <input ref={input} value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={max} placeholder={placeholder} aria-label={title} autoComplete="off" enterKeyHint="done" {...inputProps} />
               {draft && (
                 <button type="button" className="note-clear" onClick={() => setDraft('')} aria-label="გასუფთავება">
                   <I.Close width="14" height="14" aria-hidden="true" />
                 </button>
               )}
             </div>
-            <p className="note-count" aria-live="polite">{draft.length} / {NOTE_MAX}</p>
+            {count && <p className="note-count" aria-live="polite">{draft.length} / {max}</p>}
           </div>
-          <button className="as-save" type="submit">შენახვა</button>
+          <button className="as-save" type="submit">{save}</button>
         </form>
-        {/* Apple's iOS 26 keyboard (local placeholder image): it rises with the sheet, which sits on top of it */}
+        {/* Apple's iOS 26 keyboard (placeholder image): it rises with the sheet, which sits on top of it */}
         <div className="ios-kb" data-vaul-no-drag aria-hidden="true"><img src="/img/ios-keyboard.png" alt="" draggable={false} /></div>
       </div>
     </VaulSheet>
@@ -83,7 +102,7 @@ function NoteSheet({ open, note, onSave, onClose }) {
 }
 
 export default function Checkout({ onBack, onDone }) {
-  const { cart, place, setPlace, addrDetails, openAddresses, openLoyalty } = useApp()
+  const { cart, place, setPlace, addrDetails, openAddresses } = useApp()
   const pickup = place?.mode === 'pickup'
   const label = placeLabel(place)
   const store = pickup && (STORES.find((s) => s.id === place.id) || STORES[0])
@@ -100,11 +119,15 @@ export default function Checkout({ onBack, onDone }) {
   const [pay, setPay] = useState('apple')
   const [placed, setPlaced] = useState(false)
   const [note, setNote] = useState(details?.note || '')
-  const [noteOpen, setNoteOpen] = useState(false)
+  const [sheet, setSheet] = useState(null) // 'note' | 'promo'
+  const [promo, setPromo] = useState('')
+  const [paying, setPaying] = useState(false)
+  const [picked, setPicked] = useState(false) // a card was chosen this visit: its ✓ pops in
 
   const feeWaived = freeDelivery || zoge
   const fee = pickup || feeWaived ? 0 : DELIVERY_FEE
-  const total = subtotal + fee
+  const off = promo ? Math.min(PROMO_OFF, subtotal) : 0
+  const total = subtotal + fee - off
   const points = Math.round(total * 10)
 
   // Switching to pickup and back keeps the address you had.
@@ -117,11 +140,25 @@ export default function Checkout({ onBack, onDone }) {
 
   const eta = pickup ? '15 წუთში' : label.detail.replace('წუთი', 'წუთში')
 
+  // Pay: the button holds a short processing beat (a spinner where its label was), then the order is placed.
+  // Taps during the beat do nothing.
+  const payTimer = useRef(0)
+  useEffect(() => () => clearTimeout(payTimer.current), [])
+  const payNow = () => {
+    if (paying) return
+    setPaying(true)
+    payTimer.current = setTimeout(() => setPlaced(true), PAY_BEAT)
+  }
+  const choose = (set) => (id) => { setPicked(true); set(id) }
+
   if (placed) {
     return (
       <div className="screen ck">
-        <div className="ck-done fade-in">
-          <span className="ck-done-ic"><I.Check width="40" height="40" /></span>
+        {/* A rare moment, so it gets a staged entrance: circle, then the ✓ draws, then title, text and button 100 ms apart */}
+        <div className="ck-done">
+          <span className="ck-done-ic">
+            <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </span>
           <h2>შეკვეთა მიღებულია</h2>
           <p>{when === 'later' ? `${pickup ? 'წასაღებად' : 'მოგიტანთ'}: ${SLOT}` : pickup ? `მზად იქნება ${eta}: ${store.street}` : `მოგიტანთ ${eta}`}</p>
           <button className="btn-soft" onClick={onDone}>მთავარზე დაბრუნება</button>
@@ -148,22 +185,23 @@ export default function Checkout({ onBack, onDone }) {
 
         {/* Where: the full address the courier needs (Wolt), or the store */}
         <button className="as-row ck-row" onClick={openAddresses}>
-          <span className="ck-ic">{pickup ? <I.StoreLine /> : <I.PinRound width="24" height="24" />}</span>
-          <span className="as-txt">
-            <span className="as-line"><b>{pickup ? store.street : label.street}</b></span>
-            <span className="as-sub">{pickup ? `${store.dist} · ${store.hours}` : detailLine(details) || 'დაამატე სადარბაზო, სართული, ბინა'}</span>
-          </span>
+          <span className="ck-ic"><Swap k={pickup} align="start">{pickup ? <I.StoreLine /> : <I.PinRound width="24" height="24" />}</Swap></span>
+          <Swap k={pickup ? 'store' : place.id} align="start">
+            <span className="as-txt">
+              <span className="as-line"><b>{pickup ? store.street : label.street}</b></span>
+              <span className="as-sub">{pickup ? `${store.dist} · ${store.hours}` : detailLine(details) || 'დაამატე სადარბაზო, სართული, ბინა'}</span>
+            </span>
+          </Swap>
           <I.ChevronRight className="ck-chev" width="20" height="20" aria-hidden="true" />
         </button>
-        {!pickup && (
-          <>
+        <Collapse open={!pickup}>
             <label className="as-row as-static ck-row">
               <span className="ck-ic"><I.Door /></span>
               <span className="as-txt"><span className="as-line"><b>კართან დატოვება</b></span></span>
               <input type="checkbox" className="ck-switch" checked={door} onChange={(e) => setDoor(e.target.checked)} />
             </label>
             {/* Note: a row that opens its own sheet (Wolt). Once written, the row shows it. */}
-            <button className="as-row ck-row" onClick={() => setNoteOpen(true)}>
+            <button className="as-row ck-row" onClick={() => setSheet('note')}>
               <span className="ck-ic"><I.ChatRound /></span>
               <span className="as-txt">
                 <span className="as-line"><b>კომენტარი კურიერისთვის</b></span>
@@ -171,34 +209,36 @@ export default function Checkout({ onBack, onDone }) {
               </span>
               <I.ChevronRight className="ck-chev" width="20" height="20" aria-hidden="true" />
             </button>
-          </>
-        )}
+        </Collapse>
 
         {/* When (Wolt): now is the default, schedule is the override */}
         <SectionHead title="როდის?" />
         <div className="ck-cards" role="radiogroup" aria-label="როდის?">
           {[['now', 'ახლავე', pickup ? `მზად იქნება ${eta}` : eta], ['later', 'დაგეგმვა', when === 'later' ? SLOT : 'აირჩიე დრო']].map(([id, name, sub]) => (
-            <button key={id} role="radio" aria-checked={when === id} className={`ck-card ${when === id ? 'on' : ''}`} onClick={() => setWhen(id)}>
-              <b>{name}</b><span>{sub}</span>
-              {when === id && <I.Check className="ck-card-on" width="16" height="16" aria-hidden="true" />}
+            <button key={id} role="radio" aria-checked={when === id} className={`ck-card ${when === id ? 'on' : ''}`} onClick={() => choose(setWhen)(id)}>
+              <b>{name}</b><Swap k={sub} align="start"><span>{sub}</span></Swap>
+              {when === id && <CardCheck fresh={picked} />}
             </button>
           ))}
         </div>
 
         {/* Benefits (Wolt's "Offers and savings"): 2x2 points and promo. Zoge+ sits by the fee it removes, below. */}
         <SectionHead title="შეღავათები" />
-        {/* 2x2: led by the green card people carry (cropped from the brand art, local only) */}
-        <button className="as-row ck-row" onClick={openLoyalty}>
+        {/* 2x2: led by the green card people carry. Information, not a door: the points this order earns. (It used to open
+            the launch prompt "do you have a loyalty card?", which made no sense here.) */}
+        <div className="as-row as-static ck-row ck-info">
           <span className="ck-ic"><img className="ck-brand" src="/img/2x2_card.png" alt="" draggable="false" /></span>
           <span className="as-txt">
             <span className="as-line"><b>2x2 ბარათი</b></span>
-            <span className="as-sub">+{points} ქულა ამ შეკვეთით</span>
+            <Swap k={points} align="start"><span className="as-sub">+{points} ქულა ამ შეკვეთით</span></Swap>
           </span>
-          <I.ChevronRight className="ck-chev" width="20" height="20" aria-hidden="true" />
-        </button>
-        <button className="as-row ck-row">
+        </div>
+        <button className="as-row ck-row" onClick={() => setSheet('promo')}>
           <span className="ck-ic"><I.Ticket /></span>
-          <span className="as-txt"><span className="as-line"><b>პრომო კოდი</b></span></span>
+          <span className="as-txt">
+            <span className="as-line"><b>პრომო კოდი</b></span>
+            {promo && <span className="as-sub">{promo} · −{fmt(off)}</span>}
+          </span>
           <I.ChevronRight className="ck-chev" width="20" height="20" aria-hidden="true" />
         </button>
 
@@ -206,9 +246,9 @@ export default function Checkout({ onBack, onDone }) {
         <SectionHead title="გადახდა" />
         <div className="ck-cards three" role="radiogroup" aria-label="გადახდა">
           {PAY.map(({ id, name, Icon }) => (
-            <button key={id} role="radio" aria-checked={pay === id} className={`ck-card ${pay === id ? 'on' : ''}`} onClick={() => setPay(id)}>
+            <button key={id} role="radio" aria-checked={pay === id} className={`ck-card ${pay === id ? 'on' : ''}`} onClick={() => choose(setPay)(id)}>
               <Icon width="24" height="24" aria-hidden="true" /><b>{name}</b>
-              {pay === id && <I.Check className="ck-card-on" width="16" height="16" aria-hidden="true" />}
+              {pay === id && <CardCheck fresh={picked} />}
             </button>
           ))}
           <button className="ck-card ck-card-new"><I.Plus width="24" height="24" aria-hidden="true" /><b>ბარათი</b></button>
@@ -223,8 +263,13 @@ export default function Checkout({ onBack, onDone }) {
               <span className="num">{fmt(subtotal)}</span>
             </span>
           </div>
-          {!pickup && (
-            <>
+          <Collapse open={!!promo}>
+            <div className="vc-sum-row">
+              <span>პრომო კოდი</span>
+              <span className="num free">−{fmt(off || PROMO_OFF)}</span>
+            </div>
+          </Collapse>
+          <Collapse open={!pickup}>
               <div className="vc-sum-row">
                 <span>მიტანა</span>
                 <Swap k={feeWaived}>
@@ -243,24 +288,27 @@ export default function Checkout({ onBack, onDone }) {
                   <input type="checkbox" className="ck-switch" checked={zoge} onChange={(e) => setZoge(e.target.checked)} aria-label="ზოგე+" />
                 </label>
               )}
-            </>
-          )}
+          </Collapse>
         </div>
       </div>
 
       {/* Pinned: the total, always on screen, then the one button (Wolt) */}
       <div className="ck-cta">
         <div className="ck-total"><span>სულ</span><Swap k={fmt(total)}><span className="num">{fmt(total)}</span></Swap></div>
-        {pay === 'apple' ? (
-          <button className="btn-solid ck-pay apple" onClick={() => setPlaced(true)} aria-label={`Apple Pay, ${fmt(total)}`}>
-            <I.Apple width="20" height="20" /> Pay
-          </button>
-        ) : (
-          <button className="btn-solid ck-pay card" onClick={() => setPlaced(true)} aria-label={`გადახდა, ${fmt(total)}`}>გადახდა</button>
-        )}
+        {/* One button: switching the card crossfades its colour and label instead of swapping buttons */}
+        <button className={`btn-solid ck-pay ${pay}`} onClick={payNow} aria-busy={paying || undefined}
+          aria-label={paying ? 'მუშავდება' : pay === 'apple' ? `Apple Pay, ${fmt(total)}` : `გადახდა, ${fmt(total)}`}>
+          <Swap k={paying ? 'busy' : pay} align="center">
+            {paying ? <span className="ck-spin" /> : pay === 'apple' ? <span className="ck-pay-apple"><I.Apple width="20" height="20" /> Pay</span> : <span>გადახდა</span>}
+          </Swap>
+        </button>
       </div>
 
-      <NoteSheet open={noteOpen} note={note} onClose={() => setNoteOpen(false)} onSave={(n) => { setNote(n); setNoteOpen(false) }} />
+      <FieldSheet open={sheet === 'note'} title="კომენტარი კურიერისთვის" value={note} placeholder="მაგ. დარეკე მისვლისას" max={NOTE_MAX} count save="შენახვა"
+        onClose={() => setSheet(null)} onSave={(v) => { setNote(v); setSheet(null) }} />
+      <FieldSheet open={sheet === 'promo'} title="პრომო კოდი" value={promo} placeholder="მაგ. NABIJI" max={20} save="გამოყენება"
+        inputProps={{ autoCapitalize: 'characters', spellCheck: false }}
+        onClose={() => setSheet(null)} onSave={(v) => { setPromo(v.toUpperCase()); setSheet(null) }} />
     </div>
   )
 }
